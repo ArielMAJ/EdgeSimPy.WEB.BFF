@@ -4,6 +4,7 @@ import {
   enter,
   requireRoomFor,
 } from "../../../../services/authentication/session.service";
+import { requireValidAccount } from "../../../../services/authentication/account-rules";
 import { registerNewUser } from "../../../../services/authentication/user.service";
 import { addressOf } from "../../../../services/protection/middlewares";
 import { consume } from "../../../../services/protection/rate-limits";
@@ -19,10 +20,11 @@ export default class RegisterRequestResolver {
     { fullName, email, password }: RegisterRequestInput
   ): Promise<RegisterResponse> {
     await consume("register", addressOf(req));
+    requireValidAccount(fullName, email, password);
     await requireRoomFor(email);
     const user = await registerNewUser(fullName, email, password);
     // Others may have taken the last places meanwhile
-    if (user.id) await enter({ id: user.id, isAdmin: false, email });
+    if (user.id) await enter({ id: user.id, isAdmin: false, email, name: fullName });
     return user;
   }
 }

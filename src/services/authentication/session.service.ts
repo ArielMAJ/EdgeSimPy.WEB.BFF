@@ -26,7 +26,7 @@ const sessions = new Map<
 
 /** Returns the logged in user or refuses the operation. */
 export function requireUser(
-  context: RequestContext
+  context: RequestContext,
 ): Promise<CurrentUserResponse> {
   context.user ??= authenticate(context.req.headers.authorization);
   return context.user;
@@ -34,7 +34,7 @@ export function requireUser(
 
 /** Like `requireUser`, for what only admins can do. The Logger checks it too. */
 export async function requireAdmin(
-  context: RequestContext
+  context: RequestContext,
 ): Promise<CurrentUserResponse> {
   const user = await requireUserToChange(context);
   if (!user.isAdmin) throw new ForbiddenError("Only admins can do this.");
@@ -43,7 +43,7 @@ export async function requireAdmin(
 
 /** Like `requireUser`, for what creates, changes or deletes something. */
 export async function requireUserToChange(
-  context: RequestContext
+  context: RequestContext,
 ): Promise<CurrentUserResponse> {
   const user = await requireUser(context);
   await consume("change", String(user.id));
@@ -51,7 +51,7 @@ export async function requireUserToChange(
 }
 
 async function authenticate(
-  authorization?: string
+  authorization?: string,
 ): Promise<CurrentUserResponse> {
   if (!authorization) throw new AuthenticationError("Log in to continue.");
   const user = await remember(authorization);
@@ -77,7 +77,7 @@ function remember(authorization: string): Promise<CurrentUserResponse> {
 }
 
 export async function identify(
-  authorization: string
+  authorization: string,
 ): Promise<CurrentUserResponse> {
   const user = await getCurrentUser(authorization).catch((error) => {
     if ([401, 403].includes(error?.response?.status)) {
@@ -86,7 +86,7 @@ export async function identify(
     console.error("[Session] SSO request failed:", error.message);
     throw new ApolloError(
       "The login service is not available. Try again soon.",
-      "SSO_UNAVAILABLE"
+      "SSO_UNAVAILABLE",
     );
   });
   await enter(user);
@@ -98,7 +98,7 @@ export async function identify(
  * SSO is shared and open, so having an account there is not enough.
  */
 export async function enter(
-  user: Pick<CurrentUserResponse, "id" | "isAdmin" | "email">
+  user: Pick<CurrentUserResponse, "id" | "isAdmin" | "email" | "name">,
 ): Promise<void> {
   await orchestrator(user, "POST", "/accounts/me").catch((error) => {
     throw error?.extensions?.code === "LIMIT_REACHED" ? accountsFull() : error;
@@ -115,7 +115,7 @@ export async function areAccountsFull(email = ""): Promise<boolean> {
   const { full } = await orchestrator<{ full: boolean }>(
     { id: 0, isAdmin: false, email },
     "GET",
-    "/accounts"
+    "/accounts",
   );
   return full;
 }
@@ -132,5 +132,5 @@ export function howToGetMore(what: string): string {
 const accountsFull = () =>
   new ApolloError(
     `All the accounts of this system are taken. ${howToGetMore("one")}`,
-    "ACCOUNTS_FULL"
+    "ACCOUNTS_FULL",
   );

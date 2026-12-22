@@ -12,8 +12,8 @@ export class Limits {
   @Field(() => Int)
   maxSavedRuns!: number;
 
-  @Field(() => Int, { description: "Of one account, in 24 hours" })
-  maxRunsPerDay!: number;
+  @Field(() => Int, { description: "Credits a new account begins with" })
+  startingCredits!: number;
 
   @Field(() => Int)
   maxRunsAtOnce!: number;
@@ -52,9 +52,6 @@ export class GrantInput {
   maxSavedRuns?: number | null;
 
   @Field(() => Int, { nullable: true })
-  maxRunsPerDay?: number | null;
-
-  @Field(() => Int, { nullable: true })
   maxRunsAtOnce?: number | null;
 }
 
@@ -75,9 +72,6 @@ export class Grant {
   maxSavedRuns!: number | null;
 
   @Field(() => Int, { nullable: true })
-  maxRunsPerDay!: number | null;
-
-  @Field(() => Int, { nullable: true })
   maxRunsAtOnce!: number | null;
 }
 
@@ -91,4 +85,31 @@ export class SystemOwner {
 
   @Field(() => String, { nullable: true })
   donationUrl!: string | null;
+}
+
+@ObjectType({ description: "An account of this system" })
+export class Person {
+  @Field(() => ID)
+  id!: number;
+
+  @Field()
+  name!: string;
+
+  @Field({ description: "Empty for who didn't log in recently" })
+  email!: string;
+
+  @Field(() => Int)
+  credits!: number;
+
+  @Field(() => Int)
+  scenarios!: number;
+
+  @Field(() => Int)
+  savedRuns!: number;
+
+  @Field(() => Int, { description: "All of them, also the deleted ones" })
+  runsStarted!: number;
+
+  @Field(() => Date)
+  joinedAt!: Date;
 }

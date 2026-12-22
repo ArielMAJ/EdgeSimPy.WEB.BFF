@@ -12,6 +12,13 @@ export async function checkServices(): Promise<Record<string, boolean>> {
       timeout: TIMEOUT_MS,
     }),
     database: orchestrator(nobody, "GET", "/accounts", { timeout: TIMEOUT_MS }),
+    // As an admin, which reads the database without giving credits to nobody
+    credits: orchestrator(
+      { ...nobody, isAdmin: true },
+      "GET",
+      "/accounts/me/credits",
+      { timeout: TIMEOUT_MS },
+    ),
     simulator: orchestrator(nobody, "GET", "/runs/algorithms", {
       timeout: TIMEOUT_MS,
     }),
@@ -21,6 +28,6 @@ export async function checkServices(): Promise<Record<string, boolean>> {
     Object.keys(checks).map((name, index) => [
       name,
       results[index].status === "fulfilled",
-    ])
+    ]),
   );
 }

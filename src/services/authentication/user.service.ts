@@ -49,6 +49,7 @@ export async function registerNewUser(
       password,
     },
   }).catch((error: any) => {
+    if (error instanceof ApolloError) throw error;
     console.error(`[RegisterNewUser] Error during registration: ${error};`);
     if (error?.response?.data?.detail?.[0]) {
       throw new UserInputError("An error occurred during registration.", {

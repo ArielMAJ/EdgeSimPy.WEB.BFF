@@ -1,3 +1,4 @@
+import { ApolloError } from "apollo-server-express";
 import type { AxiosRequestConfig, AxiosResponse } from "axios";
 import config from "../../config";
 import AxiosInstance from "../../utils/axios-instance";
@@ -18,5 +19,11 @@ export function sso(
         "x-vercel-protection-bypass": config.ARTA_SSO_BYPASS_SECRET,
       }),
     },
+  }).catch((error) => {
+    if (error?.response?.status !== 429) throw error;
+    throw new ApolloError(
+      error.response.data?.detail?.[0]?.msg ?? "Too many tries. Wait a while.",
+      "TOO_MANY_REQUESTS"
+    );
   });
 }

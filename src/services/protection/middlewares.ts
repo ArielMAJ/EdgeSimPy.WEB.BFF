@@ -40,9 +40,7 @@ export function allowOnlyTheApp(
   res.set({
     "Access-Control-Allow-Origin": origin,
     "Access-Control-Allow-Methods": "GET, POST, PUT, OPTIONS",
-    // The last one opens Vercel's protection, when this service is behind it
-    "Access-Control-Allow-Headers":
-      "Authorization, Content-Type, x-vercel-protection-bypass",
+    "Access-Control-Allow-Headers": "Authorization, Content-Type",
     "Access-Control-Max-Age": "7200",
   });
   if (req.method === "OPTIONS") res.sendStatus(204);

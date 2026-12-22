@@ -16,6 +16,7 @@ export async function requestToken(
       "Content-Type": "application/x-www-form-urlencoded",
     },
   }).catch((error: any) => {
+    if (error instanceof ApolloError) throw error;
     console.error(
       `[LoginRequestResolver] Error while requesting token: ${error.message}`
     );

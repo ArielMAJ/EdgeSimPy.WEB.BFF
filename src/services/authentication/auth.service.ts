@@ -1,25 +1,21 @@
 import { ApolloError, AuthenticationError } from "apollo-server-express";
-import config from "../../config";
 import TokenResponse from "../../graphql/resolvers/Auth/types/objects/TokenResponse";
-import AxiosInstance from "../../utils/axios-instance";
 import keysToCamelCase from "../../utils/response-parser";
+import { sso } from "./sso";
 
 export async function requestToken(
   email: string,
   password: string
 ): Promise<TokenResponse> {
-  const response = await AxiosInstance.post(
-    `${config.ARTA_SSO_URL}/auth/token`,
-    {
+  const response = await sso("POST", "/auth/token", {
+    data: {
       username: email,
       password,
     },
-    {
-      headers: {
-        "Content-Type": "application/x-www-form-urlencoded",
-      },
-    }
-  ).catch((error: any) => {
+    headers: {
+      "Content-Type": "application/x-www-form-urlencoded",
+    },
+  }).catch((error: any) => {
     console.error(
       `[LoginRequestResolver] Error while requesting token: ${error.message}`
     );

@@ -46,6 +46,7 @@ export interface Owner {
   id: number;
   isAdmin: boolean;
   email: string;
+  name?: string;
 }
 
 /** Requests made on behalf of an account, or of nobody. */
@@ -74,6 +75,7 @@ export async function orchestrator<T>(
           "X-OWNER-UNLIMITED": String(owner.isAdmin),
           // An admin may have given more to this person
           "X-OWNER-EMAIL": encodeURIComponent(owner.email.trim().toLowerCase()),
+          "X-OWNER-NAME": encodeURIComponent((owner.name ?? "").trim()),
         }),
       },
     });
@@ -85,6 +87,7 @@ export async function orchestrator<T>(
     if (status === 404) {
       throw new ApolloError("It was not found, or was deleted.", "NOT_FOUND");
     }
+    if (status === 402) throw new ApolloError(String(detail), "NO_CREDITS");
     if (status === 403) throw new ApolloError(String(detail), "LIMIT_REACHED");
     if (status === 429) {
       throw new ApolloError(String(detail), "TOO_MANY_REQUESTS");

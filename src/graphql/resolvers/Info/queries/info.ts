@@ -1,9 +1,9 @@
-import { Resolver, Query } from 'type-graphql';
-import AppInfo from '../types/objects/Info';
+import { Resolver, Query } from "type-graphql";
+import AppInfo from "../types/objects/Info";
 
 @Resolver()
 class InfoResolver {
-  @Query(() => AppInfo, { description: 'API info' })
+  @Query(() => AppInfo, { description: "API info" })
   info(): AppInfo {
     return {
       port: Number(process.env.PORT),

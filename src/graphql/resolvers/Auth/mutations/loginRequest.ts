@@ -1,5 +1,11 @@
-import { Arg, Mutation, Resolver } from "type-graphql";
+import { Arg, Ctx, Mutation, Resolver } from "type-graphql";
 import { requestToken } from "../../../../services/authentication/auth.service";
+import {
+  RequestContext,
+  identify,
+} from "../../../../services/authentication/session.service";
+import { addressOf } from "../../../../services/protection/middlewares";
+import { consume } from "../../../../services/protection/rate-limits";
 import LoginRequestInput from "../types/inputs/LoginRequestInput";
 import TokenResponse from "../types/objects/TokenResponse";
 
@@ -7,12 +13,17 @@ import TokenResponse from "../types/objects/TokenResponse";
 export default class LoginRequestResolver {
   @Mutation(() => TokenResponse, { description: "Logs the user in." })
   async loginRequest(
+    @Ctx() { req }: RequestContext,
     @Arg("input", () => LoginRequestInput)
     { email, password }: LoginRequestInput
   ): Promise<TokenResponse> {
-    console.info(
-      `[LoginRequestResolver] Received login request for email: ${email}`
-    );
-    return requestToken(email, password);
+    const address = addressOf(req);
+    await consume("loginAddress", address);
+    // By address too, so nobody can lock someone else out of their account
+    await consume("login", `${address} ${email.trim().toLowerCase()}`);
+    const token = await requestToken(email, password);
+    // Says now if there is no room for the account, instead of after logging in
+    await identify(`Bearer ${token.accessToken}`);
+    return token;
   }
 }

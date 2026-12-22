@@ -20,19 +20,28 @@ export async function getCurrentUser(
     id,
     name,
     email,
+    isAdmin: isAdmin(response.data),
     createdAt: new Date(createdAt),
     updatedAt: new Date(updatedAt),
   };
+}
+
+/** The SSO may say it. The ones in ADMIN_USER_IDS are admins of this system only. */
+function isAdmin(user: {
+  id: number;
+  user_type_data?: { title?: string };
+}): boolean {
+  return (
+    config.ADMIN_USER_IDS.includes(String(user.id)) ||
+    ["admin", "super_admin"].includes(user.user_type_data?.title ?? "")
+  );
 }
 
 export async function registerNewUser(
   fullName: string,
   email: string,
   password: string
-): Promise<RegisterResponse> {
-  console.info(
-    `[RegisterNewUser] Sending registration request for email: ${email}`
-  );
+): Promise<RegisterResponse & { id?: number }> {
   const response = await AxiosInstance.post(
     `${config.ARTA_SSO_URL}/user/register`,
     {
@@ -51,7 +60,6 @@ export async function registerNewUser(
       externalError: error,
     });
   });
-  console.info(`[RegisterNewUser] Registration successful for email: ${email}`);
   const camelCaseData = keysToCamelCase(response.data);
   const { name, ...rest } = camelCaseData as any;
   return {

@@ -25,6 +25,12 @@ export default joi
       .default("http://localhost:3001")
       .uri()
       .description("URL of the ARTA SSO service"),
+    ARTA_SSO_BYPASS_SECRET: joi
+      .string()
+      .empty("")
+      .description(
+        "Opens Vercel's protection of the SSO. Only needed on Vercel"
+      ),
     STORAGE_PROVIDER: joi
       .string()
       .valid("vercel", "local")

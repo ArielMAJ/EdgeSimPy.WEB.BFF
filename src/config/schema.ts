@@ -1,3 +1,4 @@
+import { randomBytes } from "crypto";
 import joi from "joi";
 
 export default joi
@@ -5,13 +6,68 @@ export default joi
     PORT: joi.string().default("5000"),
     EDGE_SIM_PY_ORCHESTRATOR_URL: joi
       .string()
-      .default("http://localhost:3002")
+      .default("http://localhost:3004")
       .uri()
       .description("URL of the EdgeSimPy orchestrator service"),
+    EDGE_SIM_PY_ORCHESTRATOR_KEY: joi
+      .string()
+      .allow("")
+      .default("")
+      .description("Key the orchestrator requires"),
     ARTA_SSO_URL: joi
       .string()
       .default("http://localhost:3001")
       .uri()
       .description("URL of the ARTA SSO service"),
+    STORAGE_PROVIDER: joi
+      .string()
+      .valid("vercel", "local")
+      .default(process.env.VERCEL ? "vercel" : "local")
+      .description("Where scenario and result files are stored"),
+    PUBLIC_URL: joi
+      .string()
+      .uri()
+      .default((parent: { PORT: string }) => `http://localhost:${parent.PORT}`)
+      .description("Address the app uses to reach this service"),
+    INTERNAL_URL: joi
+      .string()
+      .uri()
+      .default(joi.ref("PUBLIC_URL"))
+      .description("Address the other services use to reach this service"),
+    LOCAL_STORAGE_DIRECTORY: joi.string().default("./storage"),
+    LOCAL_STORAGE_SECRET: joi
+      .string()
+      .min(16)
+      .empty("")
+      .default(() => randomBytes(32).toString("hex"))
+      .description(
+        "Signs the links of locally stored files. By default a new one each time"
+      ),
+    REDIS_URL: joi
+      .string()
+      .uri()
+      .empty("")
+      .description("Where requests are counted, shared by all instances"),
+    CLIENT_ADDRESS_HEADER: joi
+      .string()
+      .lowercase()
+      .allow("")
+      .default(process.env.VERCEL ? "x-real-ip" : "")
+      .description("Header with the client's address, set by a trusted proxy"),
+    ALLOWED_ORIGINS: joi
+      .string()
+      .allow("")
+      .default("http://localhost:5173,http://localhost:8081")
+      .description("Sites whose pages can use this service"),
+    ADMIN_USER_IDS: joi
+      .string()
+      .allow("")
+      .default("")
+      .description("Ids of the SSO accounts without limits"),
+    OWNER_CONTACT: joi
+      .string()
+      .empty("")
+      .default("the owner of the system")
+      .description("Who to talk to when there is no room for more accounts"),
   })
   .unknown();

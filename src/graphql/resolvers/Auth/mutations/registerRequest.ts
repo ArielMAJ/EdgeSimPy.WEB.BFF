@@ -1,5 +1,12 @@
-import { Arg, Mutation, Resolver } from "type-graphql";
+import { Arg, Ctx, Mutation, Resolver } from "type-graphql";
+import {
+  RequestContext,
+  enter,
+  requireRoomForAccounts,
+} from "../../../../services/authentication/session.service";
 import { registerNewUser } from "../../../../services/authentication/user.service";
+import { addressOf } from "../../../../services/protection/middlewares";
+import { consume } from "../../../../services/protection/rate-limits";
 import RegisterRequestInput from "../types/inputs/RegisterRequestInput";
 import RegisterResponse from "../types/objects/RegisterResponse";
 
@@ -7,12 +14,15 @@ import RegisterResponse from "../types/objects/RegisterResponse";
 export default class RegisterRequestResolver {
   @Mutation(() => RegisterResponse, { description: "Registers new user." })
   async registerRequest(
+    @Ctx() { req }: RequestContext,
     @Arg("input", () => RegisterRequestInput)
     { fullName, email, password }: RegisterRequestInput
   ): Promise<RegisterResponse> {
-    console.info(
-      `[RegisterRequestResolver] Received register request for email: ${email}`
-    );
-    return registerNewUser(fullName, email, password);
+    await consume("register", addressOf(req));
+    await requireRoomForAccounts();
+    const user = await registerNewUser(fullName, email, password);
+    // Others may have taken the last places meanwhile
+    if (user.id) await enter({ id: user.id, isAdmin: false });
+    return user;
   }
 }

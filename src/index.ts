@@ -1,15 +1,34 @@
 import express from "express";
 import config from "./config";
 import apolloServer from "./graphql";
+import {
+  allowOnlyTheApp,
+  limitAddress,
+} from "./services/protection/middlewares";
+import { localStorage } from "./services/storage";
 
 const { PORT } = config;
 
 const app = express();
+app.disable("x-powered-by");
 
 const start = async (port: number): Promise<void> => {
+  app.get("/health", (_req, res) => {
+    res.json({ healthy: true });
+  });
+  app.use(allowOnlyTheApp);
+  if (localStorage) app.use("/storage", localStorage.router());
+
+  app.use("/graphql", limitAddress);
+
   const apolloServerInstance = await apolloServer();
   await apolloServerInstance.start();
-  apolloServerInstance.applyMiddleware({ app, path: "/graphql" });
+  apolloServerInstance.applyMiddleware({
+    app,
+    path: "/graphql",
+    // Already done above, for every path
+    cors: false,
+  });
 
   return new Promise<void>((resolve) => {
     app.listen(port, async () => {

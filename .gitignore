@@ -57,3 +57,6 @@ typings/
 
 # VS Code
 .vscode
+
+# Locally stored simulation files
+/storage/

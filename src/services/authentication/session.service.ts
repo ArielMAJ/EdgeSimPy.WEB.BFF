@@ -80,6 +80,7 @@ export async function identify(
   authorization: string,
 ): Promise<CurrentUserResponse> {
   const user = await getCurrentUser(authorization).catch((error) => {
+    if (error instanceof ApolloError) throw error;
     if ([401, 403].includes(error?.response?.status)) {
       throw new AuthenticationError("Your session expired. Log in again.");
     }

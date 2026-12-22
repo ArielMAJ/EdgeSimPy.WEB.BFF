@@ -23,7 +23,7 @@ describe("Requests", () => {
     app.use(allowOnlyTheApp, limitAddress);
     app.get("/", (_req, res) => res.json({ ok: true }));
     server = app.listen(0);
-    url = `http://localhost:${(server.address() as AddressInfo).port}/`;
+    url = `http://127.0.0.1:${(server.address() as AddressInfo).port}/`;
   });
   afterAll(() => server.close());
 

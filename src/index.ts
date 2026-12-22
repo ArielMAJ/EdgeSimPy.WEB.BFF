@@ -5,6 +5,7 @@ import {
   allowOnlyTheApp,
   limitAddress,
 } from "./services/protection/middlewares";
+import { checkServices } from "./services/readiness";
 import { localStorage } from "./services/storage";
 
 const { PORT } = config;
@@ -15,6 +16,11 @@ app.disable("x-powered-by");
 const start = async (port: number): Promise<void> => {
   app.get("/health", (_req, res) => {
     res.json({ healthy: true });
+  });
+  app.get("/ready", limitAddress, async (_req, res) => {
+    const services = await checkServices();
+    const ready = Object.values(services).every(Boolean);
+    res.status(ready ? 200 : 503).json({ ready, services });
   });
   app.use(allowOnlyTheApp);
   if (localStorage) app.use("/storage", localStorage.router());

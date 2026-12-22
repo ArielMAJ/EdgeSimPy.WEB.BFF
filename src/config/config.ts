@@ -20,6 +20,8 @@ const loadConfig = (schema: Joi.ObjectSchema, envs: NodeJS.ProcessEnv) => {
     ARTA_SSO_URL: envVars.ARTA_SSO_URL,
     EDGE_SIM_PY_ORCHESTRATOR_URL: envVars.EDGE_SIM_PY_ORCHESTRATOR_URL,
     EDGE_SIM_PY_ORCHESTRATOR_KEY: envVars.EDGE_SIM_PY_ORCHESTRATOR_KEY,
+    EDGE_SIM_PY_ORCHESTRATOR_BYPASS_SECRET:
+      envVars.EDGE_SIM_PY_ORCHESTRATOR_BYPASS_SECRET,
     STORAGE_PROVIDER: envVars.STORAGE_PROVIDER,
     PUBLIC_URL: envVars.PUBLIC_URL,
     INTERNAL_URL: envVars.INTERNAL_URL,
@@ -32,6 +34,8 @@ const loadConfig = (schema: Joi.ObjectSchema, envs: NodeJS.ProcessEnv) => {
     ),
     ADMIN_USER_IDS: asList(envVars.ADMIN_USER_IDS),
     OWNER_CONTACT: envVars.OWNER_CONTACT,
+    OWNER_EMAIL: envVars.OWNER_EMAIL,
+    DONATION_URL: envVars.DONATION_URL,
   };
 };
 

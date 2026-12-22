@@ -2,7 +2,7 @@ import { Arg, Ctx, Mutation, Resolver } from "type-graphql";
 import {
   RequestContext,
   enter,
-  requireRoomForAccounts,
+  requireRoomFor,
 } from "../../../../services/authentication/session.service";
 import { registerNewUser } from "../../../../services/authentication/user.service";
 import { addressOf } from "../../../../services/protection/middlewares";
@@ -19,10 +19,10 @@ export default class RegisterRequestResolver {
     { fullName, email, password }: RegisterRequestInput
   ): Promise<RegisterResponse> {
     await consume("register", addressOf(req));
-    await requireRoomForAccounts();
+    await requireRoomFor(email);
     const user = await registerNewUser(fullName, email, password);
     // Others may have taken the last places meanwhile
-    if (user.id) await enter({ id: user.id, isAdmin: false });
+    if (user.id) await enter({ id: user.id, isAdmin: false, email });
     return user;
   }
 }

@@ -45,6 +45,7 @@ interface RequestOptions {
 export interface Owner {
   id: number;
   isAdmin: boolean;
+  email: string;
 }
 
 /** Requests made on behalf of an account, or of nobody. */
@@ -63,10 +64,16 @@ export async function orchestrator<T>(
       timeout,
       headers: {
         "API-KEY": config.EDGE_SIM_PY_ORCHESTRATOR_KEY,
+        ...(config.EDGE_SIM_PY_ORCHESTRATOR_BYPASS_SECRET && {
+          "x-vercel-protection-bypass":
+            config.EDGE_SIM_PY_ORCHESTRATOR_BYPASS_SECRET,
+        }),
         ...(owner && {
           "X-OWNER-ID": String(owner.id),
           // Admins have no limits
           "X-OWNER-UNLIMITED": String(owner.isAdmin),
+          // An admin may have given more to this person
+          "X-OWNER-EMAIL": encodeURIComponent(owner.email.trim().toLowerCase()),
         }),
       },
     });

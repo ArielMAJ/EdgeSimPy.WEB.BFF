@@ -6,6 +6,7 @@ export type LinkAudience = "app" | "services";
 export interface LinkOptions {
   audience: LinkAudience;
   maxBytes?: number;
+  lifetimeMs?: number;
   /** For files that can be replaced: always read the latest version. */
   fresh?: boolean;
 }
@@ -20,4 +21,5 @@ export interface FileStorage {
   remove(paths: string[]): Promise<void>;
 }
 
+/** The simulator may only save the results a long time after it gets the links */
 export const LINK_LIFETIME_MS = 60 * 60 * 1000;

@@ -13,8 +13,10 @@ import {
 import {
   RequestContext,
   requireUser,
+  requireUserToChange,
 } from "../../../services/authentication/session.service";
 import {
+  Owner,
   ScenarioRecord,
   orchestrator,
 } from "../../../services/simulation/orchestrator.service";
@@ -26,7 +28,12 @@ import {
   ScenarioUpload,
 } from "./types/scenario.types";
 
-export const MAX_SCENARIO_BYTES = 50 * 1024 * 1024;
+const MEGABYTE = 1024 * 1024;
+/** A scenario with 200 users that walk has about 3 MB */
+const MAX_SCENARIO_BYTES = 10 * MEGABYTE;
+const MAX_ADMIN_SCENARIO_BYTES = 50 * MEGABYTE;
+/** Short, as it still works after the scenario is deleted */
+const UPLOAD_LINK_LIFETIME_MS = 10 * 60 * 1000;
 
 @Resolver(() => Scenario)
 export default class ScenarioResolver {
@@ -36,9 +43,9 @@ export default class ScenarioResolver {
     @Arg("limit", () => Int, { defaultValue: 50 }) limit: number,
     @Arg("offset", () => Int, { defaultValue: 0 }) offset: number
   ): Promise<Scenario[]> {
-    const { id } = await requireUser(context);
+    const user = await requireUser(context);
     const records = await orchestrator<ScenarioRecord[]>(
-      id,
+      user,
       "GET",
       "/scenarios",
       { params: { limit, offset } }
@@ -73,14 +80,14 @@ export default class ScenarioResolver {
     @Ctx() context: RequestContext,
     @Arg("input", () => ScenarioInput) input: ScenarioInput
   ): Promise<ScenarioUpload> {
-    const { id } = await requireUser(context);
+    const user = await requireUserToChange(context);
     const record = await orchestrator<ScenarioRecord>(
-      id,
+      user,
       "POST",
       "/scenarios",
       { data: { name: input.name, description: input.description } }
     );
-    return this.uploadFor(toScenario(record));
+    return this.uploadFor(user, toScenario(record));
   }
 
   @Mutation(() => ScenarioUpload, {
@@ -90,7 +97,8 @@ export default class ScenarioResolver {
     @Ctx() context: RequestContext,
     @Arg("id", () => ID) scenarioId: string
   ): Promise<ScenarioUpload> {
-    return this.uploadFor(await this.find(context, scenarioId));
+    const user = await requireUserToChange(context);
+    return this.uploadFor(user, await this.find(context, scenarioId));
   }
 
   @Mutation(() => Scenario, { description: "Call after uploading the file" })
@@ -124,9 +132,9 @@ export default class ScenarioResolver {
     @Ctx() context: RequestContext,
     @Arg("id", () => ID) scenarioId: string
   ): Promise<boolean> {
-    const { id } = await requireUser(context);
+    const user = await requireUserToChange(context);
     const scenario = await this.find(context, scenarioId);
-    await orchestrator(id, "DELETE", `/scenarios/${scenario.id}`);
+    await orchestrator(user, "DELETE", `/scenarios/${scenario.id}`);
     await storage.remove([scenario.filePath]).catch((error) => {
       console.error(`File ${scenario.filePath} was left behind:`, error);
     });
@@ -134,10 +142,10 @@ export default class ScenarioResolver {
   }
 
   private async find(context: RequestContext, scenarioId: string) {
-    const { id } = await requireUser(context);
+    const user = await requireUser(context);
     return toScenario(
       await orchestrator<ScenarioRecord>(
-        id,
+        user,
         "GET",
         `/scenarios/${encodeURIComponent(scenarioId)}`
       )
@@ -149,10 +157,10 @@ export default class ScenarioResolver {
     scenarioId: string,
     data: Record<string, unknown>
   ) {
-    const { id } = await requireUser(context);
+    const user = await requireUserToChange(context);
     return toScenario(
       await orchestrator<ScenarioRecord>(
-        id,
+        user,
         "PATCH",
         `/scenarios/${encodeURIComponent(scenarioId)}`,
         { data }
@@ -160,10 +168,14 @@ export default class ScenarioResolver {
     );
   }
 
-  private async uploadFor(scenario: Scenario): Promise<ScenarioUpload> {
+  private async uploadFor(
+    user: Owner,
+    scenario: Scenario
+  ): Promise<ScenarioUpload> {
     const uploadUrl = await storage.createLink("put", scenario.filePath, {
       audience: "app",
-      maxBytes: MAX_SCENARIO_BYTES,
+      maxBytes: user.isAdmin ? MAX_ADMIN_SCENARIO_BYTES : MAX_SCENARIO_BYTES,
+      lifetimeMs: UPLOAD_LINK_LIFETIME_MS,
     });
     return { scenario, uploadUrl };
   }

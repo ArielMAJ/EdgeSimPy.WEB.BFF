@@ -30,10 +30,10 @@ export default class LocalStorage implements FileStorage {
   async createLink(
     operation: StorageOperation,
     filePath: string,
-    { audience, maxBytes }: LinkOptions
+    { audience, maxBytes, lifetimeMs = LINK_LIFETIME_MS }: LinkOptions
   ): Promise<string> {
     const { appUrl, servicesUrl } = this.config;
-    const expires = String(Date.now() + LINK_LIFETIME_MS);
+    const expires = String(Date.now() + lifetimeMs);
     const limit = String(maxBytes ?? 0);
     const query = new URLSearchParams({
       operation,
@@ -55,16 +55,7 @@ export default class LocalStorage implements FileStorage {
     const router = Router();
 
     router.use((req, res, next) => {
-      res.set({
-        "Access-Control-Allow-Origin": "*",
-        "Access-Control-Allow-Methods": "GET, PUT, OPTIONS",
-        "Access-Control-Allow-Headers": "Content-Type",
-        "Cache-Control": "no-store",
-      });
-      if (req.method === "OPTIONS") {
-        res.sendStatus(204);
-        return;
-      }
+      res.set("Cache-Control", "no-store");
       if (!this.isAllowed(req.method, req.path.slice(1), req.query)) {
         res.status(403).json({ error: "Invalid or expired link" });
         return;
@@ -118,7 +109,9 @@ export default class LocalStorage implements FileStorage {
     ) {
       return false;
     }
-    const expected = Buffer.from(this.sign(operation, filePath, expires, limit));
+    const expected = Buffer.from(
+      this.sign(operation, filePath, expires, limit)
+    );
     const received = Buffer.from(signature);
     return (
       expected.length === received.length && timingSafeEqual(expected, received)

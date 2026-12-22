@@ -1,3 +1,4 @@
+import { ApolloServerPluginLandingPageDisabled } from "apollo-server-core";
 import { ApolloServer } from "apollo-server-express";
 import "reflect-metadata";
 import { BuildSchemaOptions, buildSchema } from "type-graphql";
@@ -8,6 +9,10 @@ import GetCurrentUserResolver from "./resolvers/Auth/queries/currentUser";
 import InfoResolver from "./resolvers/Info/queries/info";
 import RunResolver from "./resolvers/Run/run.resolver";
 import ScenarioResolver from "./resolvers/Scenario/scenario.resolver";
+import UsageResolver from "./resolvers/Usage/usage.resolver";
+import { limitQuerySize } from "../services/protection/query-size";
+
+const IN_DEVELOPMENT = process.env.NODE_ENV !== "production";
 
 const apolloServer = async () => {
   const apolloSchemaOptions: BuildSchemaOptions = {
@@ -18,6 +23,7 @@ const apolloServer = async () => {
       InfoResolver,
       ScenarioResolver,
       RunResolver,
+      UsageResolver,
     ],
     validate: false,
     container: Container,
@@ -26,7 +32,14 @@ const apolloServer = async () => {
 
   return new ApolloServer({
     schema: apolloSchema,
-    introspection: true,
+    // The app never sends more than one query, and always as JSON
+    allowBatchedHttpRequests: false,
+    csrfPrevention: true,
+    validationRules: [limitQuerySize],
+    introspection: IN_DEVELOPMENT,
+    ...(IN_DEVELOPMENT
+      ? {}
+      : { plugins: [ApolloServerPluginLandingPageDisabled()] }),
     context: ({ req }) => ({ req }),
     formatError: (error) => {
       const firstExternalError =

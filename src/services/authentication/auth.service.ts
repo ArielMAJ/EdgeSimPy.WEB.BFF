@@ -8,7 +8,6 @@ export async function requestToken(
   email: string,
   password: string
 ): Promise<TokenResponse> {
-  console.info(`[LoginRequestResolver] Sending request to SSO: ${email}`);
   const response = await AxiosInstance.post(
     `${config.ARTA_SSO_URL}/auth/token`,
     {
@@ -39,7 +38,6 @@ export async function requestToken(
   });
   const camelCaseData = keysToCamelCase(response.data);
   const { accessToken, tokenType, expiresAt } = camelCaseData;
-  console.info(`[LoginRequestResolver] Received token for user: ${email}`);
   return {
     accessToken,
     tokenType,

@@ -1,3 +1,4 @@
+import { randomBytes } from "crypto";
 import joi from "joi";
 
 export default joi
@@ -26,7 +27,7 @@ export default joi
     PUBLIC_URL: joi
       .string()
       .uri()
-      .default("http://localhost:5001")
+      .default((parent: { PORT: string }) => `http://localhost:${parent.PORT}`)
       .description("Address the app uses to reach this service"),
     INTERNAL_URL: joi
       .string()
@@ -36,10 +37,37 @@ export default joi
     LOCAL_STORAGE_DIRECTORY: joi.string().default("./storage"),
     LOCAL_STORAGE_SECRET: joi
       .string()
-      .when("STORAGE_PROVIDER", {
-        is: "local",
-        then: joi.string().min(16).required(),
-      })
-      .description("Signs the links of locally stored files"),
+      .min(16)
+      .empty("")
+      .default(() => randomBytes(32).toString("hex"))
+      .description(
+        "Signs the links of locally stored files. By default a new one each time"
+      ),
+    REDIS_URL: joi
+      .string()
+      .uri()
+      .empty("")
+      .description("Where requests are counted, shared by all instances"),
+    CLIENT_ADDRESS_HEADER: joi
+      .string()
+      .lowercase()
+      .allow("")
+      .default(process.env.VERCEL ? "x-real-ip" : "")
+      .description("Header with the client's address, set by a trusted proxy"),
+    ALLOWED_ORIGINS: joi
+      .string()
+      .allow("")
+      .default("http://localhost:5173,http://localhost:8081")
+      .description("Sites whose pages can use this service"),
+    ADMIN_USER_IDS: joi
+      .string()
+      .allow("")
+      .default("")
+      .description("Ids of the SSO accounts without limits"),
+    OWNER_CONTACT: joi
+      .string()
+      .empty("")
+      .default("the owner of the system")
+      .description("Who to talk to when there is no room for more accounts"),
   })
   .unknown();

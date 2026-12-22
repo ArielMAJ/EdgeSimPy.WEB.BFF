@@ -1,5 +1,11 @@
 import Joi from "joi";
 
+const asList = (value: string): string[] =>
+  value
+    .split(",")
+    .map((item) => item.trim())
+    .filter(Boolean);
+
 const loadConfig = (schema: Joi.ObjectSchema, envs: NodeJS.ProcessEnv) => {
   const { error, value: envVars } = schema.validate(envs, {
     abortEarly: true,
@@ -19,6 +25,13 @@ const loadConfig = (schema: Joi.ObjectSchema, envs: NodeJS.ProcessEnv) => {
     INTERNAL_URL: envVars.INTERNAL_URL,
     LOCAL_STORAGE_DIRECTORY: envVars.LOCAL_STORAGE_DIRECTORY,
     LOCAL_STORAGE_SECRET: envVars.LOCAL_STORAGE_SECRET,
+    REDIS_URL: envVars.REDIS_URL,
+    CLIENT_ADDRESS_HEADER: envVars.CLIENT_ADDRESS_HEADER,
+    ALLOWED_ORIGINS: asList(envVars.ALLOWED_ORIGINS).map((origin) =>
+      origin.replace(/\/$/, "")
+    ),
+    ADMIN_USER_IDS: asList(envVars.ADMIN_USER_IDS),
+    OWNER_CONTACT: envVars.OWNER_CONTACT,
   };
 };
 

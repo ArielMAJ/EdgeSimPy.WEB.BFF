@@ -41,9 +41,15 @@ interface RequestOptions {
   timeout?: number;
 }
 
-/** Requests made on behalf of an account that already proved who it is. */
+/** An account that already proved who it is. */
+export interface Owner {
+  id: number;
+  isAdmin: boolean;
+}
+
+/** Requests made on behalf of an account, or of nobody. */
 export async function orchestrator<T>(
-  ownerId: number,
+  owner: Owner | null,
   method: Method,
   path: string,
   { data, params, timeout = 20_000 }: RequestOptions = {}
@@ -57,7 +63,11 @@ export async function orchestrator<T>(
       timeout,
       headers: {
         "API-KEY": config.EDGE_SIM_PY_ORCHESTRATOR_KEY,
-        "X-OWNER-ID": String(ownerId),
+        ...(owner && {
+          "X-OWNER-ID": String(owner.id),
+          // Admins have no limits
+          "X-OWNER-UNLIMITED": String(owner.isAdmin),
+        }),
       },
     });
     return response.data;
@@ -67,6 +77,10 @@ export async function orchestrator<T>(
     console.error(`[Orchestrator] ${method} ${path} failed:`, status, detail);
     if (status === 404) {
       throw new ApolloError("It was not found, or was deleted.", "NOT_FOUND");
+    }
+    if (status === 403) throw new ApolloError(String(detail), "LIMIT_REACHED");
+    if (status === 429) {
+      throw new ApolloError(String(detail), "TOO_MANY_REQUESTS");
     }
     if (status === 409) throw new ApolloError(String(detail), "CONFLICT");
     if (status === 422) {

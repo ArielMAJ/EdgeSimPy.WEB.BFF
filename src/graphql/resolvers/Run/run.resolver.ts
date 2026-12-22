@@ -13,8 +13,10 @@ import {
 import {
   RequestContext,
   requireUser,
+  requireUserToChange,
 } from "../../../services/authentication/session.service";
 import {
+  Owner,
   RunRecord,
   ScenarioRecord,
   orchestrator,
@@ -30,8 +32,8 @@ const START_TIMEOUT_MS = 295_000;
 export default class RunResolver {
   @Query(() => [Algorithm])
   async algorithms(@Ctx() context: RequestContext): Promise<Algorithm[]> {
-    const { id } = await requireUser(context);
-    return orchestrator<Algorithm[]>(id, "GET", "/runs/algorithms");
+    const user = await requireUser(context);
+    return orchestrator<Algorithm[]>(user, "GET", "/runs/algorithms");
   }
 
   @Query(() => [Run], { description: "Your runs, newest first" })
@@ -41,8 +43,8 @@ export default class RunResolver {
     @Arg("offset", () => Int, { defaultValue: 0 }) offset: number,
     @Arg("scenarioId", () => ID, { nullable: true }) scenarioId?: string
   ): Promise<Run[]> {
-    const { id } = await requireUser(context);
-    const records = await orchestrator<RunRecord[]>(id, "GET", "/runs", {
+    const user = await requireUser(context);
+    const records = await orchestrator<RunRecord[]>(user, "GET", "/runs", {
       params: { limit, offset, scenario_uuid: scenarioId ?? undefined },
     });
     return records.map(toRun);
@@ -77,13 +79,13 @@ export default class RunResolver {
     @Ctx() context: RequestContext,
     @Arg("input", () => RunInput) input: RunInput
   ): Promise<Run> {
-    const { id } = await requireUser(context);
-    const scenario = await this.scenarioOf(id, input.scenarioId);
+    const user = await requireUserToChange(context);
+    const scenario = await this.scenarioOf(user, input.scenarioId);
     if (scenario.status !== "ready") {
       throw new UserInputError("This scenario's file was not uploaded yet.");
     }
     return toRun(
-      await orchestrator<RunRecord>(id, "POST", "/runs", {
+      await orchestrator<RunRecord>(user, "POST", "/runs", {
         data: {
           scenario_uuid: input.scenarioId,
           algorithm: input.algorithm,
@@ -103,9 +105,9 @@ export default class RunResolver {
     @Ctx() context: RequestContext,
     @Arg("id", () => ID) runId: string
   ): Promise<Run> {
-    const { id } = await requireUser(context);
+    const user = await requireUserToChange(context);
     const record = await this.find(context, runId);
-    const scenario = await this.scenarioOf(id, record.scenario_uuid);
+    const scenario = await this.scenarioOf(user, record.scenario_uuid);
     const audience = "services" as const;
     const [inputUrl, traceUrl, metricsUrl] = await Promise.all([
       storage.createLink("get", scenario.file_path, { audience, fresh: true }),
@@ -113,14 +115,19 @@ export default class RunResolver {
       storage.createLink("put", record.metrics_path, { audience }),
     ]);
     return toRun(
-      await orchestrator<RunRecord>(id, "POST", `/runs/${record.uuid}/start`, {
-        timeout: START_TIMEOUT_MS,
-        data: {
-          input_url: inputUrl,
-          trace_upload_url: traceUrl,
-          metrics_upload_url: metricsUrl,
-        },
-      })
+      await orchestrator<RunRecord>(
+        user,
+        "POST",
+        `/runs/${record.uuid}/start`,
+        {
+          timeout: START_TIMEOUT_MS,
+          data: {
+            input_url: inputUrl,
+            trace_upload_url: traceUrl,
+            metrics_upload_url: metricsUrl,
+          },
+        }
+      )
     );
   }
 
@@ -129,9 +136,9 @@ export default class RunResolver {
     @Ctx() context: RequestContext,
     @Arg("id", () => ID) runId: string
   ): Promise<boolean> {
-    const { id } = await requireUser(context);
+    const user = await requireUserToChange(context);
     const record = await this.find(context, runId);
-    await orchestrator(id, "DELETE", `/runs/${record.uuid}`);
+    await orchestrator(user, "DELETE", `/runs/${record.uuid}`);
     await storage
       .remove([record.trace_path, record.metrics_path])
       .catch((error) => {
@@ -141,17 +148,17 @@ export default class RunResolver {
   }
 
   private async find(context: RequestContext, runId: string) {
-    const { id } = await requireUser(context);
+    const user = await requireUser(context);
     return orchestrator<RunRecord>(
-      id,
+      user,
       "GET",
       `/runs/${encodeURIComponent(runId)}`
     );
   }
 
-  private scenarioOf(ownerId: number, scenarioId: string) {
+  private scenarioOf(owner: Owner, scenarioId: string) {
     return orchestrator<ScenarioRecord>(
-      ownerId,
+      owner,
       "GET",
       `/scenarios/${encodeURIComponent(scenarioId)}`
     );

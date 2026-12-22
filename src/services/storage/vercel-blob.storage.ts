@@ -11,9 +11,9 @@ export default class VercelBlobStorage implements FileStorage {
   async createLink(
     operation: StorageOperation,
     path: string,
-    { maxBytes, fresh }: LinkOptions
+    { maxBytes, fresh, lifetimeMs = LINK_LIFETIME_MS }: LinkOptions
   ): Promise<string> {
-    const validUntil = Date.now() + LINK_LIFETIME_MS;
+    const validUntil = Date.now() + lifetimeMs;
     const token = await issueSignedToken({
       pathname: path,
       operations: [operation],

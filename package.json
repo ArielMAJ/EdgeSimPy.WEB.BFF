@@ -1,6 +1,6 @@
 {
   "name": "edge-sim-py.web.bff",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "license": "ISC",
   "description": "EdgeSimPy.WEB.BFF: EdgeSimPy's web system's backend-for-frontend.",
   "main": "src/app.ts",
@@ -13,8 +13,8 @@
     "test": "jest --projects ./tests/unit --runInBand"
   },
   "dependencies": {
+    "@vercel/blob": "^3.0.1",
     "apollo-server-express": "^3.13.0",
-    "apollo-server-testing": "^2.25.3",
     "axios": "^1.9.0",
     "class-validator": "^0.13.1",
     "dotenv": "^9.0.0",
@@ -27,13 +27,13 @@
   },
   "devDependencies": {
     "@types/express": "^4.17.11",
-    "@types/jest": "^26.0.23",
-    "@types/node": "^15.0.2",
+    "@types/jest": "^29.5",
+    "@types/node": "^22",
     "del-cli": "^3.0.1",
-    "jest": "^26.6.3",
-    "ts-jest": "^26.5.6",
+    "jest": "^29.7",
+    "ts-jest": "^29.2",
     "ts-node-dev": "^1.1.6",
-    "typescript": "^4.2.4"
+    "typescript": "^5.6"
   },
   "repository": {
     "type": "git",
@@ -47,5 +47,8 @@
   ],
   "bugs": {
     "url": "https://github.com/ArielMAJ/EdgeSimPy.WEB.BFF/issues"
+  },
+  "engines": {
+    "node": ">=22"
   }
 }

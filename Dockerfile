@@ -1,6 +1,6 @@
-FROM node:23.11.1-slim
+FROM node:22-slim
 
-WORKDIR /
+WORKDIR /app
 
 COPY package.json yarn.lock ./
 

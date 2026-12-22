@@ -14,6 +14,12 @@ export default joi
       .allow("")
       .default("")
       .description("Key the orchestrator requires"),
+    EDGE_SIM_PY_ORCHESTRATOR_BYPASS_SECRET: joi
+      .string()
+      .empty("")
+      .description(
+        "Opens Vercel's protection of the orchestrator. Only needed on Vercel"
+      ),
     ARTA_SSO_URL: joi
       .string()
       .default("http://localhost:3001")
@@ -68,6 +74,16 @@ export default joi
       .string()
       .empty("")
       .default("the owner of the system")
-      .description("Who to talk to when there is no room for more accounts"),
+      .description("Who to talk to for an account or higher limits"),
+    OWNER_EMAIL: joi
+      .string()
+      .email({ tlds: false })
+      .empty("")
+      .description("Where to write for an account or higher limits"),
+    DONATION_URL: joi
+      .string()
+      .uri({ scheme: "https" })
+      .empty("")
+      .description("Where people who want more can donate"),
   })
   .unknown();

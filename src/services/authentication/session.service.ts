@@ -1,4 +1,8 @@
-import { ApolloError, AuthenticationError } from "apollo-server-express";
+import {
+  ApolloError,
+  AuthenticationError,
+  ForbiddenError,
+} from "apollo-server-express";
 import { createHash } from "crypto";
 import { Request } from "express";
 import config from "../../config";
@@ -26,6 +30,15 @@ export function requireUser(
 ): Promise<CurrentUserResponse> {
   context.user ??= authenticate(context.req.headers.authorization);
   return context.user;
+}
+
+/** Like `requireUser`, for what only admins can do. The Logger checks it too. */
+export async function requireAdmin(
+  context: RequestContext
+): Promise<CurrentUserResponse> {
+  const user = await requireUserToChange(context);
+  if (!user.isAdmin) throw new ForbiddenError("Only admins can do this.");
+  return user;
 }
 
 /** Like `requireUser`, for what creates, changes or deletes something. */
@@ -85,7 +98,7 @@ export async function identify(
  * SSO is shared and open, so having an account there is not enough.
  */
 export async function enter(
-  user: Pick<CurrentUserResponse, "id" | "isAdmin">
+  user: Pick<CurrentUserResponse, "id" | "isAdmin" | "email">
 ): Promise<void> {
   await orchestrator(user, "POST", "/accounts/me").catch((error) => {
     throw error?.extensions?.code === "LIMIT_REACHED" ? accountsFull() : error;
@@ -93,21 +106,31 @@ export async function enter(
 }
 
 /** Stops a new account before the SSO creates it. */
-export async function requireRoomForAccounts(): Promise<void> {
-  if (await areAccountsFull()) throw accountsFull();
+export async function requireRoomFor(email: string): Promise<void> {
+  if (await areAccountsFull(email)) throw accountsFull();
 }
 
-export async function areAccountsFull(): Promise<boolean> {
+/** For anyone, or for one person, who may have a guaranteed place. */
+export async function areAccountsFull(email = ""): Promise<boolean> {
   const { full } = await orchestrator<{ full: boolean }>(
-    null,
+    { id: 0, isAdmin: false, email },
     "GET",
     "/accounts"
   );
   return full;
 }
 
+/** What someone has to do to get an account, or higher limits. */
+export function howToGetMore(what: string): string {
+  const { OWNER_CONTACT: name, OWNER_EMAIL: email, DONATION_URL: url } = config;
+  if (!email) return `Talk to ${name} to get ${what}.`;
+  return url
+    ? `To get ${what}, donate at ${url} and write to ${name} at ${email}.`
+    : `To get ${what}, write to ${name} at ${email}.`;
+}
+
 const accountsFull = () =>
   new ApolloError(
-    `All the accounts of this system are taken. Talk to ${config.OWNER_CONTACT} to get one.`,
+    `All the accounts of this system are taken. ${howToGetMore("one")}`,
     "ACCOUNTS_FULL"
   );

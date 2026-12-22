@@ -21,9 +21,8 @@ export async function requestToken(
       `[LoginRequestResolver] Error while requesting token: ${error.message}`
     );
     if (error?.response && error?.response?.status === 401) {
-      throw new AuthenticationError("Invalid email or password.", {
-        externalError: error,
-      });
+      // Without the error of the SSO, whose message would take the place of this one
+      throw new AuthenticationError("Invalid email or password.");
     }
     throw new ApolloError(
       "An error occurred while logging in.",

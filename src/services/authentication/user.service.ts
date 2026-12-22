@@ -2,13 +2,13 @@ import { ApolloError, UserInputError } from "apollo-server-express";
 import RegisterResponse from "graphql/resolvers/Auth/types/objects/RegisterResponse";
 import config from "../../config";
 import CurrentUserResponse from "../../graphql/resolvers/Auth/types/objects/CurrentUserResponse";
-import AxiosInstance from "../../utils/axios-instance";
 import keysToCamelCase from "../../utils/response-parser";
+import { sso } from "./sso";
 
 export async function getCurrentUser(
   bearerToken: string
 ): Promise<CurrentUserResponse> {
-  const response = await AxiosInstance.get(`${config.ARTA_SSO_URL}/user/me`, {
+  const response = await sso("GET", "/user/me", {
     headers: {
       Authorization: bearerToken,
     },
@@ -42,14 +42,13 @@ export async function registerNewUser(
   email: string,
   password: string
 ): Promise<RegisterResponse & { id?: number }> {
-  const response = await AxiosInstance.post(
-    `${config.ARTA_SSO_URL}/user/register`,
-    {
+  const response = await sso("POST", "/user/register", {
+    data: {
       name: fullName,
       email,
       password,
-    }
-  ).catch((error: any) => {
+    },
+  }).catch((error: any) => {
     console.error(`[RegisterNewUser] Error during registration: ${error};`);
     if (error?.response?.data?.detail?.[0]) {
       throw new UserInputError("An error occurred during registration.", {

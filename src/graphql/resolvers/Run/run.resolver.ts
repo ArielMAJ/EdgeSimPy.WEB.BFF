@@ -12,6 +12,7 @@ import {
 } from "type-graphql";
 import {
   RequestContext,
+  requireConfirmedUser,
   requireUser,
   requireUserToChange,
 } from "../../../services/authentication/session.service";
@@ -79,7 +80,7 @@ export default class RunResolver {
     @Ctx() context: RequestContext,
     @Arg("input", () => RunInput) input: RunInput
   ): Promise<Run> {
-    const user = await requireUserToChange(context);
+    const user = await requireConfirmedUser(context);
     const scenario = await this.scenarioOf(user, input.scenarioId);
     if (scenario.status !== "ready") {
       throw new UserInputError("This scenario's file was not uploaded yet.");
@@ -105,7 +106,7 @@ export default class RunResolver {
     @Ctx() context: RequestContext,
     @Arg("id", () => ID) runId: string
   ): Promise<Run> {
-    const user = await requireUserToChange(context);
+    const user = await requireConfirmedUser(context);
     const record = await this.find(context, runId);
     const scenario = await this.scenarioOf(user, record.scenario_uuid);
     const audience = "services" as const;

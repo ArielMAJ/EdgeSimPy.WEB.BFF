@@ -50,6 +50,23 @@ export async function requireUserToChange(
   return user;
 }
 
+/**
+ * Like `requireUserToChange`, for running simulations. Otherwise anyone could use the
+ * first credits of as many accounts as they have the patience to create.
+ */
+export async function requireConfirmedUser(
+  context: RequestContext,
+): Promise<CurrentUserResponse> {
+  const user = await requireUserToChange(context);
+  if (!user.isEmailConfirmed) {
+    throw new ApolloError(
+      "Confirm your email to run simulations. Open the link we sent you.",
+      "EMAIL_NOT_CONFIRMED",
+    );
+  }
+  return user;
+}
+
 async function authenticate(
   authorization?: string,
 ): Promise<CurrentUserResponse> {
@@ -70,7 +87,11 @@ function remember(authorization: string): Promise<CurrentUserResponse> {
   if (known && known.until > Date.now()) return known.user;
 
   const user = identify(authorization);
-  user.catch(() => sessions.delete(key));
+  user.then(
+    // Asked again each time, so confirming the email works at once
+    ({ isEmailConfirmed }) => isEmailConfirmed || sessions.delete(key),
+    () => sessions.delete(key),
+  );
   if (sessions.size >= MAX_REMEMBERED) sessions.clear();
   sessions.set(key, { user, until: Date.now() + REMEMBER_FOR_MS });
   return user;

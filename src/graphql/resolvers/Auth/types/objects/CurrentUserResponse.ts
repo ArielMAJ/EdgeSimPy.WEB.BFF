@@ -14,6 +14,9 @@ export default class CurrentUserResponse {
   @Field({ description: "Admins have no limits" })
   isAdmin!: boolean;
 
+  @Field({ description: "Needed to run simulations" })
+  isEmailConfirmed!: boolean;
+
   @Field(() => Date)
   createdAt!: Date;
 

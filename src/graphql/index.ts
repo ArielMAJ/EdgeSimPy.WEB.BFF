@@ -5,6 +5,7 @@ import { BuildSchemaOptions, buildSchema } from "type-graphql";
 import { Container } from "typedi";
 import AdminResolver from "./resolvers/Admin/admin.resolver";
 import LoginRequestResolver from "./resolvers/Auth/mutations/loginRequest";
+import EmailLinksResolver from "./resolvers/Auth/mutations/emailLinks";
 import RegisterRequestResolver from "./resolvers/Auth/mutations/registerRequest";
 import GetCurrentUserResolver from "./resolvers/Auth/queries/currentUser";
 import InfoResolver from "./resolvers/Info/queries/info";
@@ -21,6 +22,7 @@ const apolloServer = async () => {
       GetCurrentUserResolver,
       RegisterRequestResolver,
       LoginRequestResolver,
+      EmailLinksResolver,
       InfoResolver,
       ScenarioResolver,
       RunResolver,

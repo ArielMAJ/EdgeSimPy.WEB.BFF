@@ -20,9 +20,17 @@ export function requireValidAccount(
   if (!/^\s*\p{L}+(\s+\p{L}+)+\s*$/u.test(name)) {
     throw new UserInputError("Write your name and surname, only with letters.");
   }
+  requireValidEmail(email);
+  requireValidPassword(password);
+}
+
+export function requireValidEmail(email: string): void {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
     throw new UserInputError("This email address is not complete.");
   }
+}
+
+export function requireValidPassword(password: string): void {
   const missing = RULES.filter(([isRight]) => !isRight(password.trim()));
   if (missing.length) {
     const list = missing.map(([, problem]) => problem).join(", ");

@@ -22,6 +22,10 @@ const LIMITS = {
   login: { points: 10, duration: 15 * MINUTE },
   /** Tries to log in to any account from one address */
   loginAddress: { points: 100, duration: 15 * MINUTE },
+  /** Emails asked for from one address, to confirm accounts or reset passwords */
+  emails: { points: 20, duration: HOUR },
+  /** Links of emails opened from one address */
+  links: { points: 60, duration: HOUR },
   register: { points: 20, duration: HOUR },
 };
 export type Limit = keyof typeof LIMITS;

@@ -15,12 +15,15 @@ export async function getCurrentUser(
   });
 
   const camelCaseData = keysToCamelCase(response.data);
-  const { id, name, email, createdAt, updatedAt } = camelCaseData;
+  const { id, name, email, createdAt, updatedAt, isEmailConfirmed } =
+    camelCaseData;
   return {
     id,
     name,
     email,
     isAdmin: isAdmin(response.data),
+    // An SSO that doesn't say it doesn't send emails either
+    isEmailConfirmed: isEmailConfirmed !== false,
     createdAt: new Date(createdAt),
     updatedAt: new Date(updatedAt),
   };

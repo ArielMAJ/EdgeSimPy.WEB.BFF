@@ -1,10 +1,11 @@
+import { ApolloError } from "apollo-server-express";
 import {
   Arg,
+  Args,
   Ctx,
   FieldResolver,
   Float,
   ID,
-  Int,
   Mutation,
   Query,
   Resolver,
@@ -21,6 +22,8 @@ import {
   orchestrator,
 } from "../../../services/simulation/orchestrator.service";
 import storage from "../../../services/storage";
+import { listOf } from "../Sharing/sharing.resolver";
+import { ListArgs, Shareable, toShared } from "../Sharing/sharing.types";
 import {
   ItemCountInput,
   Scenario,
@@ -37,18 +40,16 @@ const UPLOAD_LINK_LIFETIME_MS = 10 * 60 * 1000;
 
 @Resolver(() => Scenario)
 export default class ScenarioResolver {
-  @Query(() => [Scenario], { description: "Your scenarios, newest first" })
+  @Query(() => [Scenario], { description: "Yours, unless asked, newest first" })
   async scenarios(
     @Ctx() context: RequestContext,
-    @Arg("limit", () => Int, { defaultValue: 50 }) limit: number,
-    @Arg("offset", () => Int, { defaultValue: 0 }) offset: number
+    @Args(() => ListArgs) args: ListArgs
   ): Promise<Scenario[]> {
     const user = await requireUser(context);
-    const records = await orchestrator<ScenarioRecord[]>(
+    const records = await listOf<ScenarioRecord>(
       user,
-      "GET",
-      "/scenarios",
-      { params: { limit, offset } }
+      Shareable.scenario,
+      args
     );
     return records.map(toScenario);
   }
@@ -98,7 +99,12 @@ export default class ScenarioResolver {
     @Arg("id", () => ID) scenarioId: string
   ): Promise<ScenarioUpload> {
     const user = await requireUserToChange(context);
-    return this.uploadFor(user, await this.find(context, scenarioId));
+    const scenario = await this.find(context, scenarioId);
+    // Others may see it, but this link would let them replace its file
+    if (!scenario.mine) {
+      throw new ApolloError("Only its owner can change it.", "NOT_FOUND");
+    }
+    return this.uploadFor(user, scenario);
   }
 
   @Mutation(() => Scenario, { description: "Call after uploading the file" })
@@ -183,6 +189,7 @@ export default class ScenarioResolver {
 
 export function toScenario(record: ScenarioRecord): Scenario {
   return Object.assign(new Scenario(), {
+    ...toShared(record),
     id: record.uuid,
     name: record.name,
     description: record.description,

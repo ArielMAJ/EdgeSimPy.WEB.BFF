@@ -7,6 +7,7 @@ import {
   ObjectType,
   registerEnumType,
 } from "type-graphql";
+import { Shared } from "../../Sharing/sharing.types";
 
 export enum RunStatus {
   created = "created",
@@ -65,8 +66,11 @@ export class RunSummary {
   seconds!: number;
 }
 
-@ObjectType({ description: "One execution of an algorithm over a scenario" })
-export class Run {
+@ObjectType({
+  implements: Shared,
+  description: "One execution of an algorithm over a scenario",
+})
+export class Run extends Shared {
   @Field(() => ID)
   id!: string;
 
@@ -76,8 +80,20 @@ export class Run {
   @Field({ description: "Name the scenario had when the run was created" })
   scenarioName!: string;
 
-  @Field()
+  @Field({ description: "One of the examples, or `custom`" })
   algorithm!: string;
+
+  @Field(() => ID, { description: "It may have been deleted, or be private" })
+  algorithmId!: string;
+
+  @Field(() => String, {
+    nullable: true,
+    description: "The one it had when the run was created. Empty for examples",
+  })
+  algorithmName!: string | null;
+
+  @Field(() => Int)
+  algorithmVersion!: number;
 
   @Field(() => Int)
   maxSteps!: number;
@@ -111,25 +127,16 @@ export class Run {
   metricsPath!: string;
 }
 
-@ObjectType()
-export class Algorithm {
-  @Field(() => ID)
-  id!: string;
-
-  @Field()
-  name!: string;
-
-  @Field()
-  description!: string;
-}
-
 @InputType()
 export class RunInput {
   @Field(() => ID)
   scenarioId!: string;
 
-  @Field()
+  @Field({ description: "The id of an example, or of someone's algorithm" })
   algorithm!: string;
+
+  @Field(() => Int, { nullable: true, description: "The last one, if not said" })
+  algorithmVersion?: number | null;
 
   @Field(() => Int, { defaultValue: 60 })
   maxSteps!: number;

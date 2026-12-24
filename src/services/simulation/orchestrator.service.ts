@@ -1,9 +1,10 @@
 import { ApolloError, UserInputError } from "apollo-server-express";
 import { Method } from "axios";
 import config from "../../config";
+import { SharedRecord } from "../../graphql/resolvers/Sharing/sharing.types";
 import AxiosInstance from "../../utils/axios-instance";
 
-export interface ScenarioRecord {
+export interface ScenarioRecord extends SharedRecord {
   uuid: string;
   name: string;
   description: string;
@@ -15,11 +16,14 @@ export interface ScenarioRecord {
   updated_at: string;
 }
 
-export interface RunRecord {
+export interface RunRecord extends SharedRecord {
   uuid: string;
   scenario_uuid: string;
   scenario_name: string;
   algorithm: string;
+  algorithm_uuid: string | null;
+  algorithm_version: number;
+  algorithm_name: string | null;
   max_steps: number;
   seed: number;
   stop_when_placed: boolean;
@@ -47,6 +51,8 @@ export interface Owner {
   isAdmin: boolean;
   email: string;
   name?: string;
+  /** False when they still have to show that the email is theirs */
+  hasProvenEmail?: boolean;
 }
 
 /** Requests made on behalf of an account, or of nobody. */
@@ -75,6 +81,8 @@ export async function orchestrator<T>(
           "X-OWNER-UNLIMITED": String(owner.isAdmin),
           // An admin may have given more to this person
           "X-OWNER-EMAIL": encodeURIComponent(owner.email.trim().toLowerCase()),
+          // Without it, what others shared with this email stays closed
+          "X-OWNER-EMAIL-PROVEN": String(owner.hasProvenEmail !== false),
           "X-OWNER-NAME": encodeURIComponent((owner.name ?? "").trim()),
         }),
       },

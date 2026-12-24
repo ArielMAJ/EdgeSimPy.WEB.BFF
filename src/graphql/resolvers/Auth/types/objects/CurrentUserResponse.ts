@@ -17,6 +17,9 @@ export default class CurrentUserResponse {
   @Field({ description: "Needed to run simulations" })
   isEmailConfirmed!: boolean;
 
+  /** Not sent. Everyone has one while the system sends no emails */
+  hasProvenEmail?: boolean;
+
   @Field(() => Date)
   createdAt!: Date;
 

@@ -1,0 +1,73 @@
+import { ForbiddenError, UserInputError } from "apollo-server-express";
+import { Arg, Ctx, ID, Mutation, Query, Resolver } from "type-graphql";
+import { requireValidEmail } from "../../../services/authentication/account-rules";
+import {
+  RequestContext,
+  requireUser,
+  requireUserToChange,
+} from "../../../services/authentication/session.service";
+import {
+  Owner,
+  orchestrator,
+} from "../../../services/simulation/orchestrator.service";
+import { ListArgs, Scope, Shareable, Sharing, SharingInput } from "./sharing.types";
+
+const MAX_EMAILS = 50;
+
+const addressOf = (kind: Shareable, id: string) =>
+  `/${kind}/${encodeURIComponent(id)}/sharing`;
+
+@Resolver()
+export default class SharingResolver {
+  @Query(() => Sharing, { description: "Only for its owner and admins" })
+  async sharing(
+    @Ctx() context: RequestContext,
+    @Arg("kind", () => Shareable) kind: Shareable,
+    @Arg("id", () => ID) id: string
+  ): Promise<Sharing> {
+    const user = await requireUser(context);
+    return orchestrator<Sharing>(user, "GET", addressOf(kind, id));
+  }
+
+  @Mutation(() => Sharing, {
+    description:
+      "Replaces who can see something of yours. Admins can also make private what " +
+      "others made public.",
+  })
+  async share(
+    @Ctx() context: RequestContext,
+    @Arg("kind", () => Shareable) kind: Shareable,
+    @Arg("id", () => ID) id: string,
+    @Arg("input", () => SharingInput) { visibility, emails }: SharingInput
+  ): Promise<Sharing> {
+    const user = await requireUserToChange(context);
+    if (emails.length > MAX_EMAILS) {
+      throw new UserInputError(`Share with up to ${MAX_EMAILS} people.`);
+    }
+    emails.forEach(requireValidEmail);
+    return orchestrator<Sharing>(user, "PUT", addressOf(kind, id), {
+      data: { visibility, emails },
+    });
+  }
+}
+
+/** One page of a list of algorithms, scenarios or runs. */
+export function listOf<T>(
+  user: Owner,
+  kind: Shareable,
+  { limit, offset, scope, search }: ListArgs,
+  filters: Record<string, string | undefined> = {}
+): Promise<T[]> {
+  if (scope === Scope.everyone && !user.isAdmin) {
+    throw new ForbiddenError("Only admins can see everyone's.");
+  }
+  return orchestrator<T[]>(user, "GET", `/${kind}`, {
+    params: {
+      limit,
+      offset,
+      scope,
+      search: search.trim().slice(0, 255) || undefined,
+      ...filters,
+    },
+  });
+}

@@ -4,6 +4,8 @@ import "reflect-metadata";
 import { BuildSchemaOptions, buildSchema } from "type-graphql";
 import { Container } from "typedi";
 import AdminResolver from "./resolvers/Admin/admin.resolver";
+import AlgorithmResolver from "./resolvers/Algorithm/algorithm.resolver";
+import SharingResolver from "./resolvers/Sharing/sharing.resolver";
 import LoginRequestResolver from "./resolvers/Auth/mutations/loginRequest";
 import EmailLinksResolver from "./resolvers/Auth/mutations/emailLinks";
 import RegisterRequestResolver from "./resolvers/Auth/mutations/registerRequest";
@@ -27,6 +29,8 @@ const apolloServer = async () => {
       InfoResolver,
       ScenarioResolver,
       RunResolver,
+      AlgorithmResolver,
+      SharingResolver,
       UsageResolver,
       AdminResolver,
       FeatureResolver,

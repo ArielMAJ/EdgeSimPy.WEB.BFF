@@ -22,9 +22,9 @@ export default class EmailLinksResolver {
     description: "Sends another link to confirm your email",
   })
   async sendEmailConfirmation(@Ctx() context: RequestContext): Promise<boolean> {
-    await requireUserToChange(context);
+    const { email } = await requireUserToChange(context);
     await consume("emails", addressOf(context.req));
-    await sendConfirmation(context.req.headers.authorization!);
+    await sendConfirmation(email, context.req.headers.authorization!);
     return true;
   }
 

@@ -9,6 +9,7 @@ import EmailLinksResolver from "./resolvers/Auth/mutations/emailLinks";
 import RegisterRequestResolver from "./resolvers/Auth/mutations/registerRequest";
 import GetCurrentUserResolver from "./resolvers/Auth/queries/currentUser";
 import InfoResolver from "./resolvers/Info/queries/info";
+import FeatureResolver from "./resolvers/Feature/feature.resolver";
 import RunResolver from "./resolvers/Run/run.resolver";
 import ScenarioResolver from "./resolvers/Scenario/scenario.resolver";
 import UsageResolver from "./resolvers/Usage/usage.resolver";
@@ -28,6 +29,7 @@ const apolloServer = async () => {
       RunResolver,
       UsageResolver,
       AdminResolver,
+      FeatureResolver,
     ],
     validate: false,
     container: Container,

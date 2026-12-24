@@ -4,8 +4,14 @@ import {
   confirmEmail,
   requestPasswordReset,
   resetPassword,
+  sendConfirmation,
 } from "../../src/services/authentication/email-links.service";
 import { requireConfirmedUser } from "../../src/services/authentication/session.service";
+
+const isOn = jest.fn(async () => true);
+jest.mock("../../src/services/features/features.service", () => ({
+  isOnFor: () => isOn(),
+}));
 
 const TOKEN = "a-token-that-nobody-can-see";
 const request = jest.spyOn(axios, "request");
@@ -45,6 +51,16 @@ test("sends what the SSO expects", async () => {
   ]);
 });
 
+test("sends nothing while emails are off", async () => {
+  request.mockClear();
+  isOn.mockResolvedValue(false);
+  const code = { extensions: { code: "EMAILS_UNAVAILABLE" } };
+  await expect(requestPasswordReset("a@b.co")).rejects.toMatchObject(code);
+  await expect(sendConfirmation("a@b.co", "Bearer x")).rejects.toMatchObject(code);
+  expect(request).not.toHaveBeenCalled();
+  isOn.mockResolvedValue(true);
+});
+
 describe("Running simulations", () => {
   const answer = (confirmed?: boolean) =>
     request.mockImplementation(async ({ url }) =>
@@ -60,6 +76,13 @@ describe("Running simulations", () => {
     await expect(requireConfirmedUser(context("new"))).resolves.toMatchObject({
       isEmailConfirmed: true,
     });
+  });
+
+  test("needs nothing while emails are off", async () => {
+    answer(false);
+    isOn.mockResolvedValue(false);
+    await expect(requireConfirmedUser(context("off"))).resolves.toBeTruthy();
+    isOn.mockResolvedValue(true);
   });
 
   test("works with an SSO that doesn't send emails", async () => {

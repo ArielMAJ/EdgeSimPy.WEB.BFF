@@ -9,6 +9,8 @@ Scenario files and results don't pass through GraphQL. The BFF hands out **links
 - `STORAGE_PROVIDER=vercel`: Vercel Blob. Needs `BLOB_READ_WRITE_TOKEN`, which Vercel sets when a private Blob store is connected to the project.
 - `STORAGE_PROVIDER=local`: a folder served by the BFF itself, for development. `PUBLIC_URL` is its address for browsers and `INTERNAL_URL` for the other services.
 
+**Features** that admins turn on and off are listed in `src/services/features/features.service.ts`, and [ARTA.Flags](https://github.com/ArielMAJ/ARTA.Flags) remembers which ones are on. They are off until an admin turns them on, and when `ARTA_FLAGS_URL` is empty.
+
 ## Table of Contents
 
 - [EdgeSimPy WEB BFF](#edgesimpy-web-backend-for-frontend-bff)

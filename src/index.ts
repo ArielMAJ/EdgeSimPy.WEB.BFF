@@ -1,9 +1,13 @@
+import { expressMiddleware } from "@as-integrations/express4";
 import express from "express";
 import config from "./config";
 import apolloServer from "./graphql";
 import {
   allowOnlyTheApp,
+  answerWrongRequests,
   limitAddress,
+  protect,
+  refuseStrangeText,
 } from "./services/protection/middlewares";
 import { checkServices } from "./services/readiness";
 import { localStorage } from "./services/storage";
@@ -12,6 +16,7 @@ const { PORT } = config;
 
 const app = express();
 app.disable("x-powered-by");
+app.use(protect);
 
 const start = async (port: number): Promise<void> => {
   app.get("/health", (_req, res) => {
@@ -29,14 +34,16 @@ const start = async (port: number): Promise<void> => {
 
   const apolloServerInstance = await apolloServer();
   await apolloServerInstance.start();
-  apolloServerInstance.applyMiddleware({
-    app,
-    path: "/graphql",
-    // Already done above, for every path
-    cors: false,
+  app.use(
+    "/graphql",
     // An algorithm has up to 100 thousand characters, some of them of many bytes
-    bodyParserConfig: { limit: "450kb" },
-  });
+    express.json({ limit: "450kb" }),
+    refuseStrangeText,
+    expressMiddleware(apolloServerInstance, {
+      context: async ({ req }) => ({ req }),
+    })
+  );
+  app.use(answerWrongRequests);
 
   return new Promise<void>((resolve) => {
     app.listen(port, async () => {

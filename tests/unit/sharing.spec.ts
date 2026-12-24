@@ -69,8 +69,11 @@ test("only admins ask for everyone's", async () => {
 });
 
 test("an id can't change the address of a request", async () => {
-  await new SharingResolver().sharing(context, Shareable.run, "../limits?x=");
-  expect(ask.mock.calls[0][2]).toBe("/runs/..%2Flimits%3Fx%3D/sharing");
+  for (const id of ["../limits?x=", ".."]) {
+    const answer = new SharingResolver().sharing(context, Shareable.run, id);
+    await expect(answer).rejects.toThrow("It was not found");
+  }
+  expect(ask).not.toHaveBeenCalled();
 });
 
 test("shares only with emails", async () => {

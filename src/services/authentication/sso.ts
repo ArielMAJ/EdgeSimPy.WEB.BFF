@@ -1,4 +1,4 @@
-import { ApolloError } from "apollo-server-express";
+import { ApolloError } from "../../errors";
 import type { AxiosRequestConfig, AxiosResponse } from "axios";
 import config from "../../config";
 import AxiosInstance from "../../utils/axios-instance";

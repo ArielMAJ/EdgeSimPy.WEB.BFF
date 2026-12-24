@@ -1,4 +1,4 @@
-import { ForbiddenError, UserInputError } from "apollo-server-express";
+import { ForbiddenError, UserInputError } from "../../../errors";
 import { Arg, Ctx, ID, Mutation, Query, Resolver } from "type-graphql";
 import { requireValidEmail } from "../../../services/authentication/account-rules";
 import {
@@ -6,6 +6,7 @@ import {
   requireUser,
   requireUserToChange,
 } from "../../../services/authentication/session.service";
+import { idIn } from "../../../services/simulation/ids";
 import {
   Owner,
   orchestrator,
@@ -15,7 +16,7 @@ import { ListArgs, Scope, Shareable, Sharing, SharingInput } from "./sharing.typ
 const MAX_EMAILS = 50;
 
 const addressOf = (kind: Shareable, id: string) =>
-  `/${kind}/${encodeURIComponent(id)}/sharing`;
+  `/${kind}/${idIn(id)}/sharing`;
 
 @Resolver()
 export default class SharingResolver {

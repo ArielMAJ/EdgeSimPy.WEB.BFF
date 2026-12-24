@@ -1,4 +1,4 @@
-import { ApolloError } from "apollo-server-express";
+import { ApolloError } from "../../errors";
 import Redis from "ioredis";
 import {
   RateLimiterMemory,

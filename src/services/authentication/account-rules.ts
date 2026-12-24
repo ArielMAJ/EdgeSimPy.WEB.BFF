@@ -1,4 +1,4 @@
-import { UserInputError } from "apollo-server-express";
+import { UserInputError } from "../../errors";
 
 const RULES: [isRight: (password: string) => boolean, problem: string][] = [
   [(text) => text.length >= 8, "at least 8 characters"],

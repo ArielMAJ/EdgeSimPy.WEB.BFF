@@ -1,4 +1,4 @@
-import { ApolloError } from "apollo-server-express";
+import { ApolloError } from "../../src/errors";
 import axios from "../../src/utils/axios-instance";
 import {
   confirmEmail,

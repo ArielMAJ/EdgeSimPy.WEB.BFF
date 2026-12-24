@@ -1,4 +1,4 @@
-import { ApolloError, AuthenticationError } from "apollo-server-express";
+import { ApolloError, AuthenticationError } from "../../errors";
 import config from "../../config";
 import { getActive, isOnFor } from "../features/features.service";
 import { sso } from "./sso";

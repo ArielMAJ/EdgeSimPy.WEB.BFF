@@ -1,4 +1,4 @@
-import { ApolloError, AuthenticationError } from "apollo-server-express";
+import { ApolloError, AuthenticationError } from "../../errors";
 import TokenResponse from "../../graphql/resolvers/Auth/types/objects/TokenResponse";
 import keysToCamelCase from "../../utils/response-parser";
 import { sso } from "./sso";

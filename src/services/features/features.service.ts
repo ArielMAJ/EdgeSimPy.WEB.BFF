@@ -1,4 +1,4 @@
-import { ApolloError, UserInputError } from "apollo-server-express";
+import { ApolloError, UserInputError } from "../../errors";
 import config from "../../config";
 import { requireValidEmail } from "../authentication/account-rules";
 import { FlagRecord, Rollout, evaluateFlags, flags } from "./flags";

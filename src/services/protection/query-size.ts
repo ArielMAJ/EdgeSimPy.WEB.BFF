@@ -2,6 +2,8 @@ import { GraphQLError } from "graphql/error";
 import { ASTNode, ASTVisitor, Kind, SelectionSetNode } from "graphql/language";
 import { ValidationContext } from "graphql/validation";
 
+/** The largest query of the app has about 150. Reading many takes long by itself */
+export const MAX_TOKENS = 1000;
 /** The largest query of the app has about 40 fields */
 const MAX_FIELDS = 200;
 /** Each one can be a request to another service */
@@ -30,7 +32,7 @@ export function limitQuerySize(context: ValidationContext): ASTVisitor {
     }, 0);
 
   const refuse = (message: string, node: ASTNode) =>
-    context.reportError(new GraphQLError(message, node));
+    context.reportError(new GraphQLError(message, { nodes: node }));
 
   return {
     OperationDefinition(node) {

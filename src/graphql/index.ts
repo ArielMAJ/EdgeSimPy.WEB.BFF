@@ -1,8 +1,9 @@
-import { ApolloServerPluginLandingPageDisabled } from "apollo-server-core";
-import { ApolloServer } from "apollo-server-express";
+import { ApolloServer } from "@apollo/server";
+import { ApolloServerPluginLandingPageDisabled } from "@apollo/server/plugin/disabled";
+import { GraphQLError } from "graphql";
 import "reflect-metadata";
+import { unwrapResolverError } from "@apollo/server/errors";
 import { BuildSchemaOptions, buildSchema } from "type-graphql";
-import { Container } from "typedi";
 import AdminResolver from "./resolvers/Admin/admin.resolver";
 import AlgorithmResolver from "./resolvers/Algorithm/algorithm.resolver";
 import SharingResolver from "./resolvers/Sharing/sharing.resolver";
@@ -15,7 +16,8 @@ import FeatureResolver from "./resolvers/Feature/feature.resolver";
 import RunResolver from "./resolvers/Run/run.resolver";
 import ScenarioResolver from "./resolvers/Scenario/scenario.resolver";
 import UsageResolver from "./resolvers/Usage/usage.resolver";
-import { limitQuerySize } from "../services/protection/query-size";
+import { MAX_TOKENS, limitQuerySize } from "../services/protection/query-size";
+import { RequestContext } from "../services/authentication/session.service";
 
 const IN_DEVELOPMENT = process.env.NODE_ENV !== "production";
 
@@ -36,24 +38,38 @@ const apolloServer = async () => {
       FeatureResolver,
     ],
     validate: false,
-    container: Container,
   };
   const apolloSchema = await buildSchema(apolloSchemaOptions);
 
-  return new ApolloServer({
+  return new ApolloServer<RequestContext>({
     schema: apolloSchema,
     // The app never sends more than one query, and always as JSON
     allowBatchedHttpRequests: false,
     csrfPrevention: true,
+    parseOptions: { maxTokens: MAX_TOKENS },
     validationRules: [limitQuerySize],
     introspection: IN_DEVELOPMENT,
+    hideSchemaDetailsFromClientErrors: !IN_DEVELOPMENT,
+    includeStacktraceInErrorResponses: false,
     ...(IN_DEVELOPMENT
       ? {}
       : { plugins: [ApolloServerPluginLandingPageDisabled()] }),
-    context: ({ req }) => ({ req }),
-    formatError: (error) => {
+    formatError: (error, original) => {
+      const thrown = unwrapResolverError(original);
+      if (!(thrown instanceof GraphQLError)) {
+        // It can tell how the system is made
+        console.error("[GraphQL] Unexpected error:", thrown);
+        return {
+          message: "There was a problem. Try again soon.",
+          statusCode: 500,
+          statusMessage: "Internal Server Error",
+          code: "INTERNAL_SERVER_ERROR",
+          path: error.path,
+        };
+      }
+      const externalError = error.extensions?.externalError as any;
       const firstExternalError =
-        error.extensions?.externalError?.response?.data?.detail?.[0];
+        externalError?.response?.data?.detail?.[0];
       const errorMessage =
         firstExternalError?.ctx?.reason ||
         firstExternalError?.msg?.replace("Value error, ", "") ||
@@ -61,15 +77,15 @@ const apolloServer = async () => {
       return {
         message: errorMessage,
         statusCode:
-          error.extensions?.externalError?.response?.status ||
-          error.extensions?.externalError?.status ||
+          externalError?.response?.status ||
+          externalError?.status ||
           500,
         statusMessage:
-          error.extensions?.externalError?.response?.statusText ||
-          error.extensions?.externalError?.response?.details ||
+          externalError?.response?.statusText ||
+          externalError?.response?.details ||
           "Internal Server Error",
         code:
-          error.extensions?.externalError?.code ||
+          externalError?.code ||
           error?.extensions?.code ||
           "INTERNAL_SERVER_ERROR",
         path: error.path,

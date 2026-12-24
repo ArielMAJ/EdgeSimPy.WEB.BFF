@@ -1,4 +1,4 @@
-import { ApolloError } from "apollo-server-express";
+import { ApolloError } from "../../../errors";
 import {
   Arg,
   Args,
@@ -16,6 +16,7 @@ import {
   requireUser,
   requireUserToChange,
 } from "../../../services/authentication/session.service";
+import { idIn } from "../../../services/simulation/ids";
 import {
   Owner,
   ScenarioRecord,
@@ -153,7 +154,7 @@ export default class ScenarioResolver {
       await orchestrator<ScenarioRecord>(
         user,
         "GET",
-        `/scenarios/${encodeURIComponent(scenarioId)}`
+        `/scenarios/${idIn(scenarioId)}`
       )
     );
   }
@@ -168,7 +169,7 @@ export default class ScenarioResolver {
       await orchestrator<ScenarioRecord>(
         user,
         "PATCH",
-        `/scenarios/${encodeURIComponent(scenarioId)}`,
+        `/scenarios/${idIn(scenarioId)}`,
         { data }
       )
     );

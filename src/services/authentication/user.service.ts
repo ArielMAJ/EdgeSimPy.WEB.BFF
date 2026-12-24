@@ -1,5 +1,5 @@
-import { ApolloError, UserInputError } from "apollo-server-express";
-import RegisterResponse from "graphql/resolvers/Auth/types/objects/RegisterResponse";
+import { ApolloError, UserInputError } from "../../errors";
+import RegisterResponse from "../../graphql/resolvers/Auth/types/objects/RegisterResponse";
 import config from "../../config";
 import CurrentUserResponse from "../../graphql/resolvers/Auth/types/objects/CurrentUserResponse";
 import keysToCamelCase from "../../utils/response-parser";

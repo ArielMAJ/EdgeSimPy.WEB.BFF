@@ -2,7 +2,7 @@ import {
   ApolloError,
   AuthenticationError,
   ForbiddenError,
-} from "apollo-server-express";
+} from "../../errors";
 import { createHash } from "crypto";
 import { Request } from "express";
 import CurrentUserResponse from "../../graphql/resolvers/Auth/types/objects/CurrentUserResponse";
@@ -90,7 +90,7 @@ function remember(authorization: string): Promise<CurrentUserResponse> {
   const user = identify(authorization);
   user.then(
     // Asked again each time, so confirming the email works at once
-    ({ isEmailConfirmed }) => isEmailConfirmed || sessions.delete(key),
+    ({ hasProvenEmail }) => hasProvenEmail || sessions.delete(key),
     () => sessions.delete(key),
   );
   if (sessions.size >= MAX_REMEMBERED) sessions.clear();

@@ -1,8 +1,8 @@
-import { Field, ID, ObjectType } from "type-graphql";
+import { Field, ObjectType } from "type-graphql";
 
 @ObjectType()
 export default class CurrentUserResponse {
-  @Field(() => ID)
+  /** Not sent: it goes up one by one, so it tells how many accounts there are */
   id!: number;
 
   @Field()

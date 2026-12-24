@@ -54,7 +54,7 @@ registerEnumType(CreditReason, { name: "CreditReason" });
 @ObjectType()
 export class CreditChange {
   @Field(() => ID)
-  id!: number;
+  id!: string;
 
   @Field(() => Int, { description: "Negative when credits were used or taken" })
   amount!: number;
@@ -74,7 +74,8 @@ export interface CreditRecord {
 }
 
 export const toCreditChange = (record: CreditRecord): CreditChange => ({
-  id: record.id,
+  // Its own number would tell how much everyone uses this
+  id: record.created_at,
   amount: record.amount,
   reason: record.reason,
   createdAt: utc(record.created_at),

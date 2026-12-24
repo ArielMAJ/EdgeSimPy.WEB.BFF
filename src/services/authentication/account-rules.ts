@@ -5,7 +5,7 @@ const RULES: [isRight: (password: string) => boolean, problem: string][] = [
   [(text) => text.length <= 128, "at most 128 characters"],
   [(text) => /\p{L}/u.test(text), "a letter"],
   [(text) => /\d/.test(text), "a number"],
-  [(text) => /[@$!%*?&]/.test(text), "one of @$!%*?&"],
+  [(text) => /[^\p{L}\p{N}\s]/u.test(text), "a symbol, such as ! or #"],
 ];
 
 /**

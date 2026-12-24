@@ -3,7 +3,9 @@ import express from "express";
 import config from "./config";
 import apolloServer from "./graphql";
 import {
+  acceptOnlyQueries,
   allowOnlyTheApp,
+  answerNotFound,
   answerWrongRequests,
   limitAddress,
   protect,
@@ -38,11 +40,13 @@ const start = async (port: number): Promise<void> => {
     "/graphql",
     // An algorithm has up to 100 thousand characters, some of them of many bytes
     express.json({ limit: "450kb" }),
+    acceptOnlyQueries,
     refuseStrangeText,
     expressMiddleware(apolloServerInstance, {
       context: async ({ req }) => ({ req }),
     })
   );
+  app.use(answerNotFound);
   app.use(answerWrongRequests);
 
   return new Promise<void>((resolve) => {

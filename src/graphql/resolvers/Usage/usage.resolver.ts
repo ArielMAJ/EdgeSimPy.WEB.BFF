@@ -31,6 +31,9 @@ export class AccountUsage {
   scenarios!: Usage;
 
   @Field(() => Usage)
+  algorithms!: Usage;
+
+  @Field(() => Usage)
   savedRuns!: Usage;
 
   @Field(() => Usage)
@@ -83,6 +86,7 @@ export const toCreditChange = (record: CreditRecord): CreditChange => ({
 
 interface UsageRecord {
   scenarios: Usage;
+  algorithms: Usage;
   saved_runs: Usage;
   runs_at_once: Usage;
   credits: number | null;
@@ -100,6 +104,7 @@ export default class UsageResolver {
     );
     return {
       scenarios: usage.scenarios,
+      algorithms: usage.algorithms,
       savedRuns: usage.saved_runs,
       runsAtOnce: usage.runs_at_once,
       credits: usage.credits,

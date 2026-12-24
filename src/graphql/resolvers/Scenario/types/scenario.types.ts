@@ -1,4 +1,5 @@
 import { Field, Float, ID, InputType, Int, ObjectType } from "type-graphql";
+import { Shared } from "../../Sharing/sharing.types";
 
 @ObjectType({ description: "How many items of a type a scenario has" })
 export class ItemCount {
@@ -9,8 +10,8 @@ export class ItemCount {
   count!: number;
 }
 
-@ObjectType({ description: "Input of a simulation" })
-export class Scenario {
+@ObjectType({ implements: Shared, description: "Input of a simulation" })
+export class Scenario extends Shared {
   @Field(() => ID)
   id!: string;
 

@@ -18,6 +18,8 @@ const LIMITS = {
   account: { points: 300, duration: MINUTE },
   /** Scenarios and runs one account creates, changes, starts or deletes */
   change: { points: 60, duration: MINUTE },
+  /** Times the editor asks what is wrong with some code */
+  check: { points: 60, duration: MINUTE },
   /** Tries to log in to one account from one address */
   login: { points: 10, duration: 15 * MINUTE },
   /** Tries to log in to any account from one address */

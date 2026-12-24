@@ -34,6 +34,8 @@ const start = async (port: number): Promise<void> => {
     path: "/graphql",
     // Already done above, for every path
     cors: false,
+    // An algorithm has up to 100 thousand characters, some of them of many bytes
+    bodyParserConfig: { limit: "450kb" },
   });
 
   return new Promise<void>((resolve) => {

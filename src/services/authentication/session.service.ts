@@ -59,7 +59,7 @@ export async function requireConfirmedUser(
   context: RequestContext,
 ): Promise<CurrentUserResponse> {
   const user = await requireUserToChange(context);
-  if (!user.isEmailConfirmed && (await isOnFor(user.email, "emails"))) {
+  if (!user.hasProvenEmail) {
     throw new ApolloError(
       "Confirm your email to run simulations. Open the link we sent you.",
       "EMAIL_NOT_CONFIRMED",
@@ -112,6 +112,8 @@ export async function identify(
       "SSO_UNAVAILABLE",
     );
   });
+  user.hasProvenEmail =
+    user.isEmailConfirmed || !(await isOnFor(user.email, "emails"));
   await enter(user);
   return user;
 }

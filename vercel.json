@@ -4,7 +4,11 @@
     {
       "src": "src/index.ts",
       "use": "@vercel/node",
-      "config": { "includeFiles": ["dist/**"] }
+      "config": {
+        "includeFiles": [
+          "dist/**"
+        ]
+      }
     }
   ],
   "routes": [
@@ -12,5 +16,12 @@
       "src": "/(.*)",
       "dest": "src/index.ts"
     }
-  ]
+  ],
+  "git": {
+    "deploymentEnabled": {
+      "ci/**": false,
+      "dependabot/**": false,
+      "release/**": false
+    }
+  }
 }

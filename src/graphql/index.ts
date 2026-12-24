@@ -21,7 +21,8 @@ import { RequestContext } from "../services/authentication/session.service";
 
 const IN_DEVELOPMENT = process.env.NODE_ENV !== "production";
 
-const apolloServer = async () => {
+/** Everything that can be asked for */
+export const buildAppSchema = () => {
   const apolloSchemaOptions: BuildSchemaOptions = {
     resolvers: [
       GetCurrentUserResolver,
@@ -39,7 +40,11 @@ const apolloServer = async () => {
     ],
     validate: false,
   };
-  const apolloSchema = await buildSchema(apolloSchemaOptions);
+  return buildSchema(apolloSchemaOptions);
+};
+
+const apolloServer = async () => {
+  const apolloSchema = await buildAppSchema();
 
   return new ApolloServer<RequestContext>({
     schema: apolloSchema,

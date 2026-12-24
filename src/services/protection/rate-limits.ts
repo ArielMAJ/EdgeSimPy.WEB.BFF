@@ -51,8 +51,12 @@ if (!redis && process.env.VERCEL) {
 }
 
 const limiters = Object.fromEntries(
-  Object.entries(LIMITS).map(([name, limit]) => {
-    const options = { ...limit, keyPrefix: `limit:${name}` };
+  Object.entries(LIMITS).map(([name, { points, duration }]) => {
+    const options = {
+      points: points * config.LIMITS_MULTIPLIER,
+      duration,
+      keyPrefix: `limit:${name}`,
+    };
     const memory = new RateLimiterMemory(options);
     return [
       name,
@@ -62,7 +66,7 @@ const limiters = Object.fromEntries(
             storeClient: redis,
             insuranceLimiter: memory,
             // Once over the limit, Redis isn't asked again until it ends
-            inMemoryBlockOnConsumed: limit.points,
+            inMemoryBlockOnConsumed: options.points,
           })
         : memory,
     ];

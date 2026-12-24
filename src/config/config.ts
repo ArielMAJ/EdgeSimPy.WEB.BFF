@@ -32,6 +32,7 @@ const loadConfig = (schema: Joi.ObjectSchema, envs: NodeJS.ProcessEnv) => {
     LOCAL_STORAGE_DIRECTORY: envVars.LOCAL_STORAGE_DIRECTORY,
     LOCAL_STORAGE_SECRET: envVars.LOCAL_STORAGE_SECRET,
     REDIS_URL: envVars.REDIS_URL,
+    LIMITS_MULTIPLIER: envs.VERCEL ? 1 : envVars.LIMITS_MULTIPLIER,
     CLIENT_ADDRESS_HEADER: envVars.CLIENT_ADDRESS_HEADER,
     ALLOWED_ORIGINS: asList(envVars.ALLOWED_ORIGINS).map((origin) =>
       origin.replace(/\/$/, "")

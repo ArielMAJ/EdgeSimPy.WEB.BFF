@@ -3,6 +3,7 @@ import RegisterResponse from "graphql/resolvers/Auth/types/objects/RegisterRespo
 import config from "../../config";
 import CurrentUserResponse from "../../graphql/resolvers/Auth/types/objects/CurrentUserResponse";
 import keysToCamelCase from "../../utils/response-parser";
+import { isOnFor } from "../features/features.service";
 import { sso } from "./sso";
 
 export async function getCurrentUser(
@@ -50,6 +51,7 @@ export async function registerNewUser(
       name: fullName,
       email,
       password,
+      send_email: await isOnFor(email, "emails"),
     },
   }).catch((error: any) => {
     if (error instanceof ApolloError) throw error;

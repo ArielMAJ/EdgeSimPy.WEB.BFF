@@ -5,10 +5,11 @@ import {
 } from "apollo-server-express";
 import { createHash } from "crypto";
 import { Request } from "express";
-import config from "../../config";
 import CurrentUserResponse from "../../graphql/resolvers/Auth/types/objects/CurrentUserResponse";
+import { isOnFor } from "../features/features.service";
 import { consume } from "../protection/rate-limits";
 import { orchestrator } from "../simulation/orchestrator.service";
+import { howToGetMore } from "./owner";
 import { getCurrentUser } from "./user.service";
 
 export interface RequestContext {
@@ -58,7 +59,7 @@ export async function requireConfirmedUser(
   context: RequestContext,
 ): Promise<CurrentUserResponse> {
   const user = await requireUserToChange(context);
-  if (!user.isEmailConfirmed) {
+  if (!user.isEmailConfirmed && (await isOnFor(user.email, "emails"))) {
     throw new ApolloError(
       "Confirm your email to run simulations. Open the link we sent you.",
       "EMAIL_NOT_CONFIRMED",
@@ -140,15 +141,6 @@ export async function areAccountsFull(email = ""): Promise<boolean> {
     "/accounts",
   );
   return full;
-}
-
-/** What someone has to do to get an account, or higher limits. */
-export function howToGetMore(what: string): string {
-  const { OWNER_CONTACT: name, OWNER_EMAIL: email, DONATION_URL: url } = config;
-  if (!email) return `Talk to ${name} to get ${what}.`;
-  return url
-    ? `To get ${what}, donate at ${url} and write to ${name} at ${email}.`
-    : `To get ${what}, write to ${name} at ${email}.`;
 }
 
 const accountsFull = () =>

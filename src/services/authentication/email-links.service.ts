@@ -1,9 +1,7 @@
 import { ApolloError, AuthenticationError } from "apollo-server-express";
-import { isOnFor } from "../features/features.service";
-import { howToGetMore } from "./owner";
+import config from "../../config";
+import { getActive, isOnFor } from "../features/features.service";
 import { sso } from "./sso";
-
-const CANT_SEND = "This system can't send emails.";
 
 /** Sends another link to confirm the email of the logged in person. */
 export const sendConfirmation = async (
@@ -14,8 +12,10 @@ export const sendConfirmation = async (
   return ask("/auth/email-confirmation", undefined, authorization);
 };
 
-export const confirmEmail = (token: string) =>
-  ask("/auth/email-confirmation/confirm", { token });
+export const confirmEmail = async (token: string) => {
+  await requireEmails();
+  return ask("/auth/email-confirmation/confirm", { token });
+};
 
 /** Ends the same way whether or not there is an account with this email. */
 export const requestPasswordReset = async (email: string) => {
@@ -23,14 +23,25 @@ export const requestPasswordReset = async (email: string) => {
   return ask("/auth/password-reset", { email });
 };
 
-export const resetPassword = (token: string, password: string) =>
-  ask("/auth/password-reset/confirm", { token, password });
+export const resetPassword = async (token: string, password: string) => {
+  await requireEmails();
+  return ask("/auth/password-reset/confirm", { token, password });
+};
 
-/** Links that were already sent keep working when the feature is turned off. */
-async function requireEmails(email: string): Promise<void> {
-  if (await isOnFor(email, "emails")) return;
-  throw new ApolloError(
-    `We can't send emails to this address. ${howToGetMore("help")}`,
+/** A link doesn't say whose it is, so it works when at least some people have emails. */
+async function requireEmails(email?: string): Promise<void> {
+  const hasThem = email
+    ? await isOnFor(email, "emails")
+    : (await getActive()).includes("emails");
+  if (!hasThem) throw unavailable();
+}
+
+/** The same for every reason, which only matters to who takes care of the system. */
+function unavailable(): ApolloError {
+  const { OWNER_CONTACT: name, OWNER_EMAIL: email } = config;
+  return new ApolloError(
+    "There is a problem with our notifications. Try again later" +
+      (email ? `, or write to ${name} at ${email}.` : "."),
     "EMAILS_UNAVAILABLE"
   );
 }
@@ -60,10 +71,9 @@ async function ask(
         "BAD_USER_INPUT"
       );
     }
-    // An SSO without these addresses answers 404
-    if (status === 404) throw new ApolloError(CANT_SEND, "EMAILS_UNAVAILABLE");
-    if (status === 503) throw new ApolloError(problem, "EMAILS_UNAVAILABLE");
     console.error(`[EmailLinks] ${path} failed: ${status ?? error?.code}`);
+    // An SSO without these addresses answers 404
+    if (status === 404 || status === 503) throw unavailable();
     throw new ApolloError(
       "The login service is not available. Try again soon.",
       "SSO_UNAVAILABLE"

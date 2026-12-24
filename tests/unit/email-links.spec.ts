@@ -11,6 +11,7 @@ import { requireConfirmedUser } from "../../src/services/authentication/session.
 const isOn = jest.fn(async () => true);
 jest.mock("../../src/services/features/features.service", () => ({
   isOnFor: () => isOn(),
+  getActive: async () => ((await isOn()) ? ["emails"] : []),
 }));
 
 const TOKEN = "a-token-that-nobody-can-see";
@@ -28,7 +29,7 @@ const user = (confirmed?: boolean) => ({
 
 test.each([
   [400, "This link was already used.", "INVALID_LINK"],
-  [503, "This system can't send emails.", "EMAILS_UNAVAILABLE"],
+  [503, undefined, "EMAILS_UNAVAILABLE"],
   [404, undefined, "EMAILS_UNAVAILABLE"],
   [500, undefined, "SSO_UNAVAILABLE"],
 ])("explains a %s without repeating secrets", async (status, msg, code) => {
@@ -41,7 +42,15 @@ test.each([
   expect(JSON.stringify([error, error.message])).not.toMatch(/token-|Secret/);
 });
 
+test("says there is a problem when emails can't be sent", async () => {
+  refuse(503, "This system can't send emails.");
+  await expect(requestPasswordReset("a@b.co")).rejects.toThrow(
+    /^There is a problem with our notifications\. Try again later/
+  );
+});
+
 test("sends what the SSO expects", async () => {
+  request.mockClear();
   request.mockResolvedValue({ status: 204 });
   await confirmEmail(TOKEN);
   await requestPasswordReset("a@b.co");
@@ -51,12 +60,14 @@ test("sends what the SSO expects", async () => {
   ]);
 });
 
-test("sends nothing while emails are off", async () => {
+test("nothing about emails works while they are off", async () => {
   request.mockClear();
   isOn.mockResolvedValue(false);
   const code = { extensions: { code: "EMAILS_UNAVAILABLE" } };
   await expect(requestPasswordReset("a@b.co")).rejects.toMatchObject(code);
   await expect(sendConfirmation("a@b.co", "Bearer x")).rejects.toMatchObject(code);
+  await expect(confirmEmail(TOKEN)).rejects.toMatchObject(code);
+  await expect(resetPassword(TOKEN, "Secret123!")).rejects.toMatchObject(code);
   expect(request).not.toHaveBeenCalled();
   isOn.mockResolvedValue(true);
 });

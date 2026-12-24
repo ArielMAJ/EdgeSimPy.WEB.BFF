@@ -1,4 +1,4 @@
-import { ApolloError, UserInputError } from "apollo-server-express";
+import { ApolloError, UserInputError } from "../../../errors";
 import {
   Arg,
   Args,
@@ -16,6 +16,7 @@ import {
   requireUser,
   requireUserToChange,
 } from "../../../services/authentication/session.service";
+import { idIn } from "../../../services/simulation/ids";
 import {
   Owner,
   RunRecord,
@@ -172,7 +173,7 @@ export default class RunResolver {
     return orchestrator<RunRecord>(
       user,
       "GET",
-      `/runs/${encodeURIComponent(runId)}`
+      `/runs/${idIn(runId)}`
     );
   }
 
@@ -180,7 +181,7 @@ export default class RunResolver {
     return orchestrator<ScenarioRecord>(
       owner,
       "GET",
-      `/scenarios/${encodeURIComponent(scenarioId)}`
+      `/scenarios/${idIn(scenarioId)}`
     );
   }
 

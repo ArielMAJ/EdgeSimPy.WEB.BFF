@@ -7,9 +7,13 @@ import { validate } from "graphql/validation";
 import {
   addressOf,
   allowOnlyTheApp,
+  answerWrongRequests,
   limitAddress,
+  protect,
+  refuseStrangeText,
 } from "../../src/services/protection/middlewares";
 import { limitQuerySize } from "../../src/services/protection/query-size";
+import { idIn } from "../../src/services/simulation/ids";
 import { consume } from "../../src/services/protection/rate-limits";
 
 const APP = "http://localhost:5173";
@@ -56,7 +60,8 @@ describe("Requests", () => {
     const refused = answers.filter(({ status }) => status === 429);
     expect(refused.length).toBeGreaterThanOrEqual(100);
     expect(Number(refused[0].headers.get("retry-after"))).toBeGreaterThan(0);
-    expect((await refused[0].json()).errors[0].code).toBe("TOO_MANY_REQUESTS");
+    const { errors } = (await refused[0].json()) as any;
+    expect(errors[0].code).toBe("TOO_MANY_REQUESTS");
   });
 });
 
@@ -111,5 +116,64 @@ describe("Size of queries", () => {
       1
     );
     expect(errors("{ a { ...L } } fragment L on Query { a { ...L } }")).toBe(0);
+  });
+});
+
+describe("What arrives", () => {
+  let server: Server;
+  let url: string;
+
+  beforeAll(() => {
+    const app = express();
+    app.use(protect, express.json({ limit: "1kb" }), refuseStrangeText);
+    app.post("/", (_req, res) => res.json({ ok: true }));
+    app.use(answerWrongRequests);
+    server = app.listen(0);
+    url = `http://127.0.0.1:${(server.address() as AddressInfo).port}/`;
+  });
+  afterAll(() => server.close());
+
+  const post = (body: string) =>
+    fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body,
+    });
+
+  it("can have any language and emojis", async () => {
+    const body = JSON.stringify({ name: "São João 😀 東京\n\ttab" });
+    expect((await post(body)).status).toBe(200);
+  });
+
+  it("can't have what a database refuses", async () => {
+    for (const body of [
+      '{"a":{"b":["x\\u0000"]}}',
+      '{"a\\u0000":1}',
+      '{"a":"\\ud800"}',
+    ]) {
+      expect((await post(body)).status).toBe(400);
+    }
+  });
+
+  it("is refused without showing how this works", async () => {
+    for (const [body, status] of [
+      ["{", 400],
+      [JSON.stringify("x".repeat(2000)), 413],
+    ] as const) {
+      const response = await post(body);
+      expect(response.status).toBe(status);
+      expect(await response.text()).not.toMatch(/ at |node_modules|JSON/);
+      expect(response.headers.get("x-content-type-options")).toBe("nosniff");
+    }
+  });
+});
+
+describe("Ids", () => {
+  it("don't lead to another address", () => {
+    const uuid = "0a9f3b52-8f0e-4b6e-9d5c-0a4f7f6f3c11";
+    expect(idIn(uuid)).toBe(uuid);
+    for (const id of ["", ".", "..", "../people", "%2e%2e", "a?b", "a b"]) {
+      expect(() => idIn(id)).toThrow("It was not found");
+    }
   });
 });

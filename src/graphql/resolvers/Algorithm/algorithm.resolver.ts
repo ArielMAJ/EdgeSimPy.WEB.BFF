@@ -1,4 +1,4 @@
-import { ApolloError, UserInputError } from "apollo-server-express";
+import { UserInputError, notFound } from "../../../errors";
 import {
   Arg,
   Args,
@@ -220,9 +220,6 @@ function addressOf(id: string): string {
   if (!isUuid(id)) throw notFound();
   return `/algorithms/${id}`;
 }
-
-const notFound = () =>
-  new ApolloError("It was not found, or was deleted.", "NOT_FOUND");
 
 function requireShortCode(code: string): void {
   if (code.length > MAX_CODE_LENGTH) {

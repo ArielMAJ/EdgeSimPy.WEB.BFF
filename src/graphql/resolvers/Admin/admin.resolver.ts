@@ -4,6 +4,7 @@ import {
   RequestContext,
   requireAdmin,
 } from "../../../services/authentication/session.service";
+import { idIn } from "../../../services/simulation/ids";
 import { orchestrator } from "../../../services/simulation/orchestrator.service";
 import { utc } from "../Scenario/scenario.resolver";
 import {
@@ -140,7 +141,7 @@ export default class AdminResolver {
     const { credits } = await orchestrator<{ credits: number }>(
       admin,
       "POST",
-      `/people/${encodeURIComponent(personId)}/credits`,
+      `/people/${idIn(personId)}/credits`,
       { data: { amount } },
     );
     return credits;
@@ -155,7 +156,7 @@ export default class AdminResolver {
     const records = await orchestrator<CreditRecord[]>(
       admin,
       "GET",
-      `/people/${encodeURIComponent(personId)}/credits`,
+      `/people/${idIn(personId)}/credits`,
     );
     return records.map(toCreditChange);
   }
@@ -194,7 +195,7 @@ export default class AdminResolver {
     @Arg("id", () => ID) id: string,
   ): Promise<boolean> {
     const admin = await requireAdmin(context);
-    await orchestrator(admin, "DELETE", `/grants/${encodeURIComponent(id)}`);
+    await orchestrator(admin, "DELETE", `/grants/${idIn(id)}`);
     return true;
   }
 }

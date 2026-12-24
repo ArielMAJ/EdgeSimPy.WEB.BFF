@@ -1,4 +1,4 @@
-import { ApolloError, UserInputError } from "apollo-server-express";
+import { ApolloError, UserInputError } from "../../errors";
 import { Method } from "axios";
 import config from "../../config";
 import { SharedRecord } from "../../graphql/resolvers/Sharing/sharing.types";

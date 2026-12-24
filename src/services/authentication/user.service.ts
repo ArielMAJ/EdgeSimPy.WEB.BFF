@@ -3,6 +3,7 @@ import RegisterResponse from "graphql/resolvers/Auth/types/objects/RegisterRespo
 import config from "../../config";
 import CurrentUserResponse from "../../graphql/resolvers/Auth/types/objects/CurrentUserResponse";
 import keysToCamelCase from "../../utils/response-parser";
+import { isOnFor } from "../features/features.service";
 import { sso } from "./sso";
 
 export async function getCurrentUser(
@@ -15,12 +16,15 @@ export async function getCurrentUser(
   });
 
   const camelCaseData = keysToCamelCase(response.data);
-  const { id, name, email, createdAt, updatedAt } = camelCaseData;
+  const { id, name, email, createdAt, updatedAt, isEmailConfirmed } =
+    camelCaseData;
   return {
     id,
     name,
     email,
     isAdmin: isAdmin(response.data),
+    // An SSO that doesn't say it doesn't send emails either
+    isEmailConfirmed: isEmailConfirmed !== false,
     createdAt: new Date(createdAt),
     updatedAt: new Date(updatedAt),
   };
@@ -47,6 +51,7 @@ export async function registerNewUser(
       name: fullName,
       email,
       password,
+      send_email: await isOnFor(email, "emails"),
     },
   }).catch((error: any) => {
     if (error instanceof ApolloError) throw error;

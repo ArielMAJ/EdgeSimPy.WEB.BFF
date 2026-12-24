@@ -5,10 +5,11 @@ import {
 } from "apollo-server-express";
 import { createHash } from "crypto";
 import { Request } from "express";
-import config from "../../config";
 import CurrentUserResponse from "../../graphql/resolvers/Auth/types/objects/CurrentUserResponse";
+import { isOnFor } from "../features/features.service";
 import { consume } from "../protection/rate-limits";
 import { orchestrator } from "../simulation/orchestrator.service";
+import { howToGetMore } from "./owner";
 import { getCurrentUser } from "./user.service";
 
 export interface RequestContext {
@@ -50,6 +51,23 @@ export async function requireUserToChange(
   return user;
 }
 
+/**
+ * Like `requireUserToChange`, for running simulations. Otherwise anyone could use the
+ * first credits of as many accounts as they have the patience to create.
+ */
+export async function requireConfirmedUser(
+  context: RequestContext,
+): Promise<CurrentUserResponse> {
+  const user = await requireUserToChange(context);
+  if (!user.isEmailConfirmed && (await isOnFor(user.email, "emails"))) {
+    throw new ApolloError(
+      "Confirm your email to run simulations. Open the link we sent you.",
+      "EMAIL_NOT_CONFIRMED",
+    );
+  }
+  return user;
+}
+
 async function authenticate(
   authorization?: string,
 ): Promise<CurrentUserResponse> {
@@ -70,7 +88,11 @@ function remember(authorization: string): Promise<CurrentUserResponse> {
   if (known && known.until > Date.now()) return known.user;
 
   const user = identify(authorization);
-  user.catch(() => sessions.delete(key));
+  user.then(
+    // Asked again each time, so confirming the email works at once
+    ({ isEmailConfirmed }) => isEmailConfirmed || sessions.delete(key),
+    () => sessions.delete(key),
+  );
   if (sessions.size >= MAX_REMEMBERED) sessions.clear();
   sessions.set(key, { user, until: Date.now() + REMEMBER_FOR_MS });
   return user;
@@ -119,15 +141,6 @@ export async function areAccountsFull(email = ""): Promise<boolean> {
     "/accounts",
   );
   return full;
-}
-
-/** What someone has to do to get an account, or higher limits. */
-export function howToGetMore(what: string): string {
-  const { OWNER_CONTACT: name, OWNER_EMAIL: email, DONATION_URL: url } = config;
-  if (!email) return `Talk to ${name} to get ${what}.`;
-  return url
-    ? `To get ${what}, donate at ${url} and write to ${name} at ${email}.`
-    : `To get ${what}, write to ${name} at ${email}.`;
 }
 
 const accountsFull = () =>

@@ -31,6 +31,22 @@ export default joi
       .description(
         "Opens Vercel's protection of the SSO. Only needed on Vercel"
       ),
+    ARTA_FLAGS_URL: joi
+      .string()
+      .uri()
+      .empty("")
+      .description("URL of ARTA.Flags. Without it, every feature is off"),
+    ARTA_FLAGS_API_KEY: joi
+      .string()
+      .allow("")
+      .default("")
+      .description("Key of this project in ARTA.Flags"),
+    ARTA_FLAGS_BYPASS_SECRET: joi
+      .string()
+      .empty("")
+      .description(
+        "Opens Vercel's protection of ARTA.Flags. Only needed on Vercel"
+      ),
     STORAGE_PROVIDER: joi
       .string()
       .valid("vercel", "local")

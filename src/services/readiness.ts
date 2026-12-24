@@ -1,4 +1,6 @@
 import { sso } from "./authentication/sso";
+import config from "../config";
+import { flags } from "./features/flags";
 import { orchestrator } from "./simulation/orchestrator.service";
 
 const TIMEOUT_MS = 20_000;
@@ -19,6 +21,7 @@ export async function checkServices(): Promise<Record<string, boolean>> {
     simulator: orchestrator(nobody, "GET", "/runs/algorithms", {
       timeout: TIMEOUT_MS,
     }),
+    ...(config.ARTA_FLAGS_URL && { flags: flags("GET", "/flags") }),
   };
   const results = await Promise.allSettled(Object.values(checks));
   return Object.fromEntries(

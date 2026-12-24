@@ -1,10 +1,10 @@
-import { UserInputError } from "apollo-server-express";
+import { ApolloError, UserInputError } from "apollo-server-express";
 import {
   Arg,
+  Args,
   Ctx,
   FieldResolver,
   ID,
-  Int,
   Mutation,
   Query,
   Resolver,
@@ -22,31 +22,32 @@ import {
   ScenarioRecord,
   orchestrator,
 } from "../../../services/simulation/orchestrator.service";
+import {
+  findExample,
+  isUuid,
+} from "../../../services/simulation/examples.service";
 import storage from "../../../services/storage";
 import { utc } from "../Scenario/scenario.resolver";
-import { Algorithm, Run, RunInput, RunStatus } from "./types/run.types";
+import { listOf } from "../Sharing/sharing.resolver";
+import { ListArgs, Shareable, toShared } from "../Sharing/sharing.types";
+import { Run, RunInput, RunStatus } from "./types/run.types";
 
 /** On Vercel, starting a run only answers when the simulation ends. */
 const START_TIMEOUT_MS = 295_000;
 
 @Resolver(() => Run)
 export default class RunResolver {
-  @Query(() => [Algorithm])
-  async algorithms(@Ctx() context: RequestContext): Promise<Algorithm[]> {
-    const user = await requireUser(context);
-    return orchestrator<Algorithm[]>(user, "GET", "/runs/algorithms");
-  }
-
-  @Query(() => [Run], { description: "Your runs, newest first" })
+  @Query(() => [Run], { description: "Yours, unless asked, newest first" })
   async runs(
     @Ctx() context: RequestContext,
-    @Arg("limit", () => Int, { defaultValue: 50 }) limit: number,
-    @Arg("offset", () => Int, { defaultValue: 0 }) offset: number,
-    @Arg("scenarioId", () => ID, { nullable: true }) scenarioId?: string
+    @Args(() => ListArgs) args: ListArgs,
+    @Arg("scenarioId", () => ID, { nullable: true }) scenarioId?: string,
+    @Arg("algorithmId", () => ID, { nullable: true }) algorithmId?: string
   ): Promise<Run[]> {
     const user = await requireUser(context);
-    const records = await orchestrator<RunRecord[]>(user, "GET", "/runs", {
-      params: { limit, offset, scenario_uuid: scenarioId ?? undefined },
+    const records = await listOf<RunRecord>(user, Shareable.run, args, {
+      scenario_uuid: scenarioId ?? undefined,
+      algorithm_uuid: algorithmId ?? undefined,
     });
     return records.map(toRun);
   }
@@ -89,7 +90,7 @@ export default class RunResolver {
       await orchestrator<RunRecord>(user, "POST", "/runs", {
         data: {
           scenario_uuid: input.scenarioId,
-          algorithm: input.algorithm,
+          ...(await this.algorithmOf(user, input)),
           max_steps: input.maxSteps,
           seed: input.seed,
           stop_when_placed: input.stopWhenPlaced,
@@ -108,6 +109,9 @@ export default class RunResolver {
   ): Promise<Run> {
     const user = await requireConfirmedUser(context);
     const record = await this.find(context, runId);
+    if (!record.mine) {
+      throw new ApolloError("Only its owner can start it.", "NOT_FOUND");
+    }
     const scenario = await this.scenarioOf(user, record.scenario_uuid);
     const audience = "services" as const;
     const [inputUrl, traceUrl, metricsUrl] = await Promise.all([
@@ -148,6 +152,21 @@ export default class RunResolver {
     return true;
   }
 
+  /** Someone's, by its UUID, or an example, which only has the current version. */
+  private async algorithmOf(user: Owner, input: RunInput) {
+    if (isUuid(input.algorithm)) {
+      return {
+        algorithm_uuid: input.algorithm,
+        algorithm_version: input.algorithmVersion ?? null,
+      };
+    }
+    const example = await findExample(user, input.algorithm);
+    if (!example) {
+      throw new ApolloError("This algorithm doesn't exist.", "NOT_FOUND");
+    }
+    return { algorithm: example.id, algorithm_version: example.version };
+  }
+
   private async find(context: RequestContext, runId: string) {
     const user = await requireUser(context);
     return orchestrator<RunRecord>(
@@ -173,10 +192,14 @@ export default class RunResolver {
 
 function toRun(record: RunRecord): Run {
   return Object.assign(new Run(), {
+    ...toShared(record),
     id: record.uuid,
     scenarioId: record.scenario_uuid,
     scenarioName: record.scenario_name,
     algorithm: record.algorithm,
+    algorithmId: record.algorithm_uuid ?? record.algorithm,
+    algorithmName: record.algorithm_name,
+    algorithmVersion: record.algorithm_version,
     maxSteps: record.max_steps,
     seed: record.seed,
     stopWhenPlaced: record.stop_when_placed,

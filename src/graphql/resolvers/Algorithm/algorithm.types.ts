@@ -1,5 +1,27 @@
-import { Field, ID, InputType, Int, ObjectType } from "type-graphql";
+import {
+  Field,
+  ID,
+  InputType,
+  Int,
+  ObjectType,
+  registerEnumType,
+} from "type-graphql";
 import { Shared, SharedRecord } from "../Sharing/sharing.types";
+
+@ObjectType({ description: "About an algorithm. What isn't known is empty" })
+export class Paper {
+  @Field()
+  url!: string;
+
+  @Field()
+  title!: string;
+
+  @Field()
+  authors!: string;
+
+  @Field()
+  abstract!: string;
+}
 
 @ObjectType({
   implements: Shared,
@@ -26,6 +48,9 @@ export class Algorithm extends Shared {
     description: "What it was copied from",
   })
   basedOn!: string | null;
+
+  @Field(() => Paper, { nullable: true })
+  paper!: Paper | null;
 
   @Field(() => Date, { nullable: true })
   createdAt!: Date | null;
@@ -79,6 +104,64 @@ export class CodeProblem {
   name!: string | null;
 }
 
+export enum PublicationStatus {
+  pending = "pending",
+  approved = "approved",
+  refused = "refused",
+}
+registerEnumType(PublicationStatus, { name: "PublicationStatus" });
+
+@ObjectType({ description: "Asking an admin to show an algorithm to everyone" })
+export class Publication {
+  @Field(() => ID)
+  id!: string;
+
+  @Field(() => PublicationStatus)
+  status!: PublicationStatus;
+
+  @Field(() => Paper, { nullable: true })
+  paper!: Paper | null;
+
+  @Field({ description: "Why it was refused" })
+  reason!: string;
+
+  @Field(() => Date)
+  askedAt!: Date;
+}
+
+@ObjectType({ description: "For admins, with what it is about" })
+export class PublicationRequest extends Publication {
+  @Field(() => ID)
+  algorithmId!: string;
+
+  @Field()
+  algorithmName!: string;
+
+  @Field()
+  algorithmDescription!: string;
+
+  @Field()
+  ownerName!: string;
+
+  @Field(() => String, { nullable: true })
+  ownerEmail!: string | null;
+}
+
+@InputType()
+export class PaperInput {
+  @Field({ defaultValue: "" })
+  url!: string;
+
+  @Field({ defaultValue: "" })
+  title!: string;
+
+  @Field({ defaultValue: "" })
+  authors!: string;
+
+  @Field({ defaultValue: "" })
+  abstract!: string;
+}
+
 @InputType()
 export class AlgorithmInput {
   @Field()
@@ -115,6 +198,8 @@ export class VersionInput {
 }
 
 export interface ExampleRecord {
+  /** Missing in earlier versions of the simulator */
+  paper?: Paper;
   id: string;
   name: string;
   description: string;
@@ -122,7 +207,25 @@ export interface ExampleRecord {
   code: string;
 }
 
+export interface PublicationRecord {
+  uuid: string;
+  status: PublicationStatus;
+  paper: Paper | null;
+  reason: string;
+  created_at: string;
+}
+
+export interface PublicationRequestRecord extends PublicationRecord {
+  algorithm_uuid: string;
+  algorithm_name: string;
+  algorithm_description: string;
+  owner_name: string;
+  owner_email: string | null;
+}
+
 export interface AlgorithmRecord extends SharedRecord {
+  /** Missing in earlier versions of the Logger */
+  paper?: Paper | null;
   uuid: string;
   name: string;
   description: string;

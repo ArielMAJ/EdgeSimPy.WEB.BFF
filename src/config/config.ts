@@ -41,6 +41,14 @@ const loadConfig = (schema: Joi.ObjectSchema, envs: NodeJS.ProcessEnv) => {
     ADMIN_USER_IDS: asList(envVars.ADMIN_USER_IDS),
     OWNER_CONTACT: envVars.OWNER_CONTACT,
     OWNER_EMAIL: envVars.OWNER_EMAIL,
+    /** Who approves what people want to publish */
+    ADMIN_EMAILS: asList(envVars.ADMIN_EMAILS || envVars.OWNER_EMAIL || "").map(
+      (email: string) => email.toLowerCase()
+    ),
+    NOTIFICATIONS_URL: envVars.NOTIFICATIONS_URL,
+    NOTIFICATIONS_API_KEY: envVars.NOTIFICATIONS_API_KEY,
+    NOTIFICATIONS_BYPASS_SECRET: envVars.NOTIFICATIONS_BYPASS_SECRET,
+    APP_URL: envVars.APP_URL.replace(/\/$/, ""),
     DONATION_URL: envVars.DONATION_URL,
   };
 };

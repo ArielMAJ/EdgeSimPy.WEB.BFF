@@ -8,6 +8,7 @@ import PublicationResolver from "./resolvers/Algorithm/publication.resolver";
 import SharingResolver from "./resolvers/Sharing/sharing.resolver";
 import LoginRequestResolver from "./resolvers/Auth/mutations/loginRequest";
 import LogOutResolver from "./resolvers/Auth/mutations/logOut";
+import ArtaResolver from "./resolvers/Auth/arta.resolver";
 import EmailLinksResolver from "./resolvers/Auth/mutations/emailLinks";
 import RegisterRequestResolver from "./resolvers/Auth/mutations/registerRequest";
 import GetCurrentUserResolver from "./resolvers/Auth/queries/currentUser";
@@ -32,6 +33,7 @@ export const buildAppSchema = () => {
       LoginRequestResolver,
       LogOutResolver,
       EmailLinksResolver,
+      ArtaResolver,
       InfoResolver,
       ScenarioResolver,
       RunResolver,

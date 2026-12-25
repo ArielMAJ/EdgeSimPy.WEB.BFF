@@ -1,4 +1,4 @@
-import { ApolloError, AuthenticationError } from "../../errors";
+import { ApolloError, AuthenticationError, UserInputError } from "../../errors";
 import config from "../../config";
 import { getActive, isOnFor } from "../features/features.service";
 import { sso } from "./sso";
@@ -62,6 +62,9 @@ async function ask(
     if (status === 400) throw new ApolloError(problem, "INVALID_LINK");
     if (status === 401) {
       throw new AuthenticationError("Your session expired. Log in again.");
+    }
+    if (status === 422 && problem?.includes("too common")) {
+      throw new UserInputError(problem.replace("Value error, ", ""));
     }
     if (status === 422) {
       throw new ApolloError(

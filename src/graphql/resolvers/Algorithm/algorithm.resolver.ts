@@ -118,7 +118,8 @@ export default class AlgorithmResolver {
   }
 
   @Query(() => [CodeProblem], {
-    description: "What would stop this code from running. It is not saved or run",
+    description:
+      "What would stop this code from running. It is not saved or run",
   })
   async checkAlgorithm(
     @Ctx() context: RequestContext,
@@ -161,7 +162,8 @@ export default class AlgorithmResolver {
   }
 
   @Mutation(() => Algorithm, {
-    description: "Saves the code as a new version. The others stay as they were",
+    description:
+      "Saves the code as a new version. The others stay as they were",
   })
   async saveAlgorithmVersion(
     @Ctx() context: RequestContext,
@@ -216,7 +218,7 @@ export default class AlgorithmResolver {
   }
 }
 
-function addressOf(id: string): string {
+export function addressOf(id: string): string {
   if (!isUuid(id)) throw notFound();
   return `/algorithms/${id}`;
 }
@@ -237,6 +239,7 @@ const toAlgorithm = (record: AlgorithmRecord): Algorithm => ({
   isExample: false,
   latestVersion: record.latest_version,
   basedOn: record.based_on,
+  paper: record.paper ?? null,
   createdAt: utc(record.created_at),
   updatedAt: utc(record.updated_at),
 });
@@ -248,6 +251,7 @@ const fromExample = (example: ExampleRecord): Algorithm => ({
   isExample: true,
   latestVersion: example.version,
   basedOn: null,
+  paper: example.paper ?? null,
   createdAt: null,
   updatedAt: null,
   mine: false,

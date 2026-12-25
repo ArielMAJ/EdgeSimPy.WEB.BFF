@@ -6,12 +6,19 @@ import {
   requireUser,
   requireUserToChange,
 } from "../../../services/authentication/session.service";
+import { tellShared } from "../../../services/notifications/notifications.service";
 import { idIn } from "../../../services/simulation/ids";
 import {
   Owner,
   orchestrator,
 } from "../../../services/simulation/orchestrator.service";
-import { ListArgs, Scope, Shareable, Sharing, SharingInput } from "./sharing.types";
+import {
+  ListArgs,
+  Scope,
+  Shareable,
+  Sharing,
+  SharingInput,
+} from "./sharing.types";
 
 const MAX_EMAILS = 50;
 
@@ -46,9 +53,18 @@ export default class SharingResolver {
       throw new UserInputError(`Share with up to ${MAX_EMAILS} people.`);
     }
     emails.forEach(requireValidEmail);
-    return orchestrator<Sharing>(user, "PUT", addressOf(kind, id), {
+    const address = addressOf(kind, id);
+    const before = await orchestrator<Sharing>(user, "GET", address);
+    const now = await orchestrator<Sharing>(user, "PUT", address, {
       data: { visibility, emails },
     });
+    // Each person is told once, and not again when someone else is added
+    tellShared(
+      user,
+      `/${kind}/${idIn(id)}`,
+      now.emails.filter((email) => !before.emails.includes(email))
+    );
+    return now;
   }
 }
 

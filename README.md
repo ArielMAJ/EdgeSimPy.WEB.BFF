@@ -9,6 +9,10 @@ Scenario files and results don't pass through GraphQL. The BFF hands out **links
 - `STORAGE_PROVIDER=vercel`: Vercel Blob. Needs `BLOB_READ_WRITE_TOKEN`, which Vercel sets when a private Blob store is connected to the project.
 - `STORAGE_PROVIDER=local`: a folder served by the BFF itself, for development. `PUBLIC_URL` is its address for browsers and `INTERNAL_URL` for the other services.
 
+**Public algorithms** are approved by an admin first. Whoever asks can add a paper: from its DOI, `src/services/papers` reads the title, authors and abstract at Crossref, DataCite or OpenAlex, and never opens the link that was written.
+
+**Emails** go through [ARTA.Notifications](https://github.com/ArielMAJ/ARTA.Notifications) after the answer: to who something is shared with, and to `ADMIN_EMAILS` when something waits for approval. Only people who have the feature `emails` get them, and only up to a limit per account and day.
+
 **Features** that admins turn on and off are listed in `src/services/features/features.service.ts`, and [ARTA.Flags](https://github.com/ArielMAJ/ARTA.Flags) remembers which ones are on. They are off until an admin turns them on, and when `ARTA_FLAGS_URL` is empty.
 
 ## Table of Contents

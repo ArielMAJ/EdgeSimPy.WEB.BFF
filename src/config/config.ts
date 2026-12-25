@@ -18,6 +18,7 @@ const loadConfig = (schema: Joi.ObjectSchema, envs: NodeJS.ProcessEnv) => {
   return {
     PORT: envVars.PORT,
     ARTA_SSO_URL: envVars.ARTA_SSO_URL,
+    ARTA_SSO_API_KEY: envVars.ARTA_SSO_API_KEY,
     ARTA_SSO_BYPASS_SECRET: envVars.ARTA_SSO_BYPASS_SECRET,
     ARTA_FLAGS_URL: envVars.ARTA_FLAGS_URL,
     ARTA_FLAGS_API_KEY: envVars.ARTA_FLAGS_API_KEY,
@@ -32,6 +33,7 @@ const loadConfig = (schema: Joi.ObjectSchema, envs: NodeJS.ProcessEnv) => {
     LOCAL_STORAGE_DIRECTORY: envVars.LOCAL_STORAGE_DIRECTORY,
     LOCAL_STORAGE_SECRET: envVars.LOCAL_STORAGE_SECRET,
     REDIS_URL: envVars.REDIS_URL,
+    LIMITS_MULTIPLIER: envs.VERCEL ? 1 : envVars.LIMITS_MULTIPLIER,
     CLIENT_ADDRESS_HEADER: envVars.CLIENT_ADDRESS_HEADER,
     ALLOWED_ORIGINS: asList(envVars.ALLOWED_ORIGINS).map((origin) =>
       origin.replace(/\/$/, "")
@@ -39,6 +41,14 @@ const loadConfig = (schema: Joi.ObjectSchema, envs: NodeJS.ProcessEnv) => {
     ADMIN_USER_IDS: asList(envVars.ADMIN_USER_IDS),
     OWNER_CONTACT: envVars.OWNER_CONTACT,
     OWNER_EMAIL: envVars.OWNER_EMAIL,
+    /** Who approves what people want to publish */
+    ADMIN_EMAILS: asList(envVars.ADMIN_EMAILS || envVars.OWNER_EMAIL || "").map(
+      (email: string) => email.toLowerCase()
+    ),
+    NOTIFICATIONS_URL: envVars.NOTIFICATIONS_URL,
+    NOTIFICATIONS_API_KEY: envVars.NOTIFICATIONS_API_KEY,
+    NOTIFICATIONS_BYPASS_SECRET: envVars.NOTIFICATIONS_BYPASS_SECRET,
+    APP_URL: envVars.APP_URL.replace(/\/$/, ""),
     DONATION_URL: envVars.DONATION_URL,
   };
 };

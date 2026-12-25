@@ -13,8 +13,8 @@ export class ApolloError extends GraphQLError {
 }
 
 export class AuthenticationError extends ApolloError {
-  constructor(message: string) {
-    super(message, "UNAUTHENTICATED");
+  constructor(message: string, extensions?: Record<string, unknown>) {
+    super(message, "UNAUTHENTICATED", extensions);
   }
 }
 

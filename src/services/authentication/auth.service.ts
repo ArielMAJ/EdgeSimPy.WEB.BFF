@@ -24,6 +24,12 @@ export async function requestToken(
       // Without the error of the SSO, whose message would take the place of this one
       throw new AuthenticationError("Invalid email or password.");
     }
+    if (error?.response?.status === 503) {
+      throw new ApolloError(
+        "The login service is not available. Try again soon.",
+        "SSO_UNAVAILABLE"
+      );
+    }
     throw new ApolloError(
       "An error occurred while logging in.",
       "UNKNOWN_ERROR",

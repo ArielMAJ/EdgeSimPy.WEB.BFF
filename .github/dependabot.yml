@@ -10,9 +10,12 @@ updates:
     groups:
       all:
         update-types: [minor, patch]
-    # Follows the version of Node in `engines`, which changes by hand
     ignore:
+      # Follows the version of Node in `engines`, which changes by hand
       - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
+      # ts-jest, which runs the tests, doesn't work with TypeScript 7 yet
+      - dependency-name: typescript
         update-types: ["version-update:semver-major"]
 
   - package-ecosystem: docker

@@ -95,7 +95,7 @@ export async function sendPreview(req: Request, res: Response): Promise<void> {
   const { kind, id } = req.params;
   const { title, text } = await readPreview(kind, id);
   const site = config.APP_URL;
-  const tags = {
+  const tags: Record<string, string> = {
     "og:site_name": NAME,
     "og:type": "website",
     "og:title": title,

@@ -24,7 +24,7 @@ const request = jest.spyOn(axios, "request");
 let people = 100;
 const by = (changes = {}) =>
   ({
-    req: {},
+    req: { headers: { authorization: "Bearer ana" } },
     user: Promise.resolve({
       id: people++,
       name: "Ana",
@@ -34,18 +34,27 @@ const by = (changes = {}) =>
       ...changes,
     }),
   }) as any;
-const share = (context: any, before: string[], now: string[]) => {
+const share = (
+  context: any,
+  before: string[],
+  now: string[],
+  kind = Shareable.algorithm,
+  found: object = { name: "Best fit" }
+) => {
   ask
     .mockResolvedValueOnce({ visibility: "private", emails: before })
-    .mockResolvedValueOnce({ visibility: "private", emails: now });
-  return new SharingResolver().share(context, Shareable.algorithm, ID, {
+    .mockResolvedValueOnce({ visibility: "private", emails: now })
+    .mockResolvedValueOnce(found);
+  return new SharingResolver().share(context, kind, ID, {
     visibility: Visibility.private,
     emails: now,
   });
 };
 const sent = async () => {
   await Promise.all(work.splice(0));
-  return request.mock.calls.map(([call]) => call!.data);
+  return request.mock.calls
+    .filter(([call]) => call!.url!.endsWith("/emails"))
+    .map(([call]) => call!.data as any);
 };
 
 beforeEach(() => {
@@ -74,6 +83,71 @@ test("tells only who was added", async () => {
       link: `http://app/algorithms/${ID}`,
     }),
   ]);
+});
+
+const LANGUAGES = { "bia@example.com": "pt-BR", "caio@example.com": null };
+const inTheirLanguages = () =>
+  request.mockImplementation(async ({ url }) => ({
+    data: url!.endsWith("/user/languages") ? { languages: LANGUAGES } : {},
+  }));
+
+test("writes to each person in their language", async () => {
+  inTheirLanguages();
+  await share(by(), [], ["bia@example.com", "caio@example.com"]);
+  const [bia, caio] = await sent();
+  expect(bia.language).toBe("pt-BR");
+  expect(caio).not.toHaveProperty("language");
+  const [asked] = request.mock.calls[0];
+  expect(asked).toMatchObject({
+    url: expect.stringMatching(/\/user\/languages$/),
+    data: { emails: ["bia@example.com", "caio@example.com"] },
+    headers: { Authorization: "Bearer ana" },
+  });
+});
+
+test.each([
+  [Shareable.algorithm, { name: "Best fit" }, "an algorithm", "Best fit"],
+  [Shareable.scenario, { name: "Salvador" }, "a scenario", "Salvador"],
+  [
+    Shareable.run,
+    { scenario_name: "Salvador", algorithm_name: "Best fit" },
+    "the results of a simulation",
+    "Salvador · Best fit",
+  ],
+  [
+    Shareable.run,
+    { scenario_name: "Salvador", algorithm_name: null },
+    "the results of a simulation",
+    "Salvador",
+  ],
+])("says what was shared: %s", async (kind, found, en, name) => {
+  await share(by(), [], ["bia@example.com"], kind, found);
+  const [{ item }] = await sent();
+  expect(item).toMatchObject({ kind: { en }, name });
+  expect(Object.keys(item.kind)).toEqual(["en", "pt-BR", "es"]);
+  expect(ask).toHaveBeenLastCalledWith(
+    expect.anything(),
+    "GET",
+    `/${kind}/${ID}`
+  );
+});
+
+test("tells even without the name or the language", async () => {
+  jest.spyOn(console, "error").mockImplementation(() => undefined);
+  request.mockImplementation(async ({ url }) => {
+    if (url!.endsWith("/user/languages")) throw { response: { status: 404 } };
+    return { data: {} };
+  });
+  const shared = share(by(), [], ["bia@example.com"]);
+  ask.mockReset();
+  ask
+    .mockResolvedValueOnce({ visibility: "private", emails: [] })
+    .mockResolvedValueOnce({ visibility: "private", emails: ["bia@example.com"] })
+    .mockRejectedValueOnce(new Error("gone"));
+  await shared;
+  const [email] = await sent();
+  expect(email.item).toMatchObject({ kind: { es: "un algoritmo" }, name: null });
+  expect(email).not.toHaveProperty("language");
 });
 
 test("nobody is told with emails off, or by an email nobody confirmed", async () => {
@@ -109,6 +183,7 @@ test("admins are told about what waits, and not about what is approved", async (
   expect(await sent()).toEqual([
     expect.objectContaining({
       template: "approval-requested",
+      item: expect.objectContaining({ name: null }),
       to: "owner@example.com",
       link: "http://app/admin",
     }),

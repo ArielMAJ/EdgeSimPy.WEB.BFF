@@ -94,14 +94,20 @@ export default class PublicationResolver {
   ): Promise<Publication> {
     const user = await requireUserToChange(context);
     await consume("publish", String(user.id));
+    const address = await addressOf(user, id);
     const record = await orchestrator<PublicationRecord>(
       user,
       "PUT",
-      `${await addressOf(user, id)}/publication`,
+      `${address}/publication`,
       { data: requirePaper(paper) }
     );
     if (record.status === PublicationStatus.pending) {
-      tellAdmins(user, record.uuid);
+      tellAdmins(
+        user,
+        record.uuid,
+        address,
+        context.req.headers?.authorization
+      );
     }
     return toPublication(record);
   }

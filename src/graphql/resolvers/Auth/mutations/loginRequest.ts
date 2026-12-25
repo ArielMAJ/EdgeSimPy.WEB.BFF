@@ -1,6 +1,7 @@
 import { Arg, Ctx, Mutation, Resolver } from "type-graphql";
 import { AuthenticationError } from "../../../../errors";
 import { requestToken } from "../../../../services/authentication/auth.service";
+import { languageOf } from "../../../../services/authentication/languages";
 import {
   RequestContext,
   identify,
@@ -28,7 +29,7 @@ export default class LoginRequestResolver {
     await consume("login", `${address} ${email.trim().toLowerCase()}`);
     const token = await requestToken(email, password);
     // Says now if there is no room for the account, instead of after logging in
-    await identify(`Bearer ${token.accessToken}`);
+    await identify(`Bearer ${token.accessToken}`, languageOf(req));
     return token;
   }
 }

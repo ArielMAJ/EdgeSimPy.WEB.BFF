@@ -4,6 +4,7 @@ import "reflect-metadata";
 import { BuildSchemaOptions, buildSchema } from "type-graphql";
 import AdminResolver from "./resolvers/Admin/admin.resolver";
 import AlgorithmResolver from "./resolvers/Algorithm/algorithm.resolver";
+import PublicationResolver from "./resolvers/Algorithm/publication.resolver";
 import SharingResolver from "./resolvers/Sharing/sharing.resolver";
 import LoginRequestResolver from "./resolvers/Auth/mutations/loginRequest";
 import LogOutResolver from "./resolvers/Auth/mutations/logOut";
@@ -34,6 +35,7 @@ export const buildAppSchema = () => {
       ScenarioResolver,
       RunResolver,
       AlgorithmResolver,
+      PublicationResolver,
       SharingResolver,
       UsageResolver,
       AdminResolver,

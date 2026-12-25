@@ -114,6 +114,29 @@ export default joi
       .email({ tlds: false })
       .empty("")
       .description("Where to write for an account or higher limits"),
+    ADMIN_EMAILS: joi
+      .string()
+      .allow("")
+      .default("")
+      .description(
+        "Who gets an email when someone wants to publish something. By default the owner"
+      ),
+    NOTIFICATIONS_URL: joi
+      .string()
+      .uri()
+      .allow("")
+      .default("")
+      .description(
+        "ARTA.Notifications, to tell people by email. Without it, only in the app"
+      ),
+    NOTIFICATIONS_API_KEY: joi.string().allow("").default(""),
+    NOTIFICATIONS_BYPASS_SECRET: joi.string().allow("").default(""),
+    APP_URL: joi
+      .string()
+      .uri()
+      .allow("")
+      .default("")
+      .description("Address of the app, for the links in the emails"),
     DONATION_URL: joi
       .string()
       .uri({ scheme: "https" })

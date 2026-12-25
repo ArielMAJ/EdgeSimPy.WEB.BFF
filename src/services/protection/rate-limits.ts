@@ -20,6 +20,12 @@ const LIMITS = {
   change: { points: 60, duration: MINUTE },
   /** Times the editor asks what is wrong with some code */
   check: { points: 60, duration: MINUTE },
+  /** Papers whose details one account asks for */
+  papers: { points: 60, duration: HOUR },
+  /** Times one account asks an admin to publish something */
+  publish: { points: 10, duration: HOUR },
+  /** Emails that one account causes, by sharing with others */
+  tell: { points: 30, duration: 24 * HOUR },
   /** Tries to log in to one account from one address */
   login: { points: 10, duration: 15 * MINUTE },
   /** Tries to log in to any account from one address */

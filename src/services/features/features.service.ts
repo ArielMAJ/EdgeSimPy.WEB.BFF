@@ -12,7 +12,8 @@ export const FEATURES = {
     name: "Emails",
     description:
       "Sends emails to confirm new accounts and to choose a new password. " +
-      "People have to confirm their email to run simulations.",
+      "People have to confirm their email to run simulations. Also tells people when " +
+      "something is shared with them, and admins when something waits for approval.",
   },
 } as const;
 
@@ -111,7 +112,10 @@ export async function changeFeature(
 /** Newest first. */
 export async function getChanges(key: string): Promise<Feature[]> {
   const feature = requireKnown(key);
-  const records = await manage<FlagRecord[]>("GET", `/flags/${feature}/changes`);
+  const records = await manage<FlagRecord[]>(
+    "GET",
+    `/flags/${feature}/changes`
+  );
   return records.map((record) => toFeature(feature, record));
 }
 

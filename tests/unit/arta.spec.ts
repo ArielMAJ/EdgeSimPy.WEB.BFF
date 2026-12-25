@@ -1,14 +1,16 @@
 import { answer, asked, get, refusal, routes, send } from "./helpers/app";
 import { forgetLoginOptions } from "../../src/services/authentication/arta.service";
 
-const OPTIONS = "{ loginOptions { password arta { authorizeUrl clientId } } }";
+const OPTIONS = `{ loginOptions { password arta { authorizeUrl clientId }
+  google { authorizeUrl clientId } apple { authorizeUrl clientId } } }`;
 const OPEN = `mutation ($code: String!) {
   openWithArta(input: { code: $code, verifier: "v", redirectUri: "https://app.test/login/arta" }) {
     login { accessToken expiresAt } ticket email } }`;
 const CONNECT = `mutation ($ticket: String!, $password: String!) {
   connectArta(ticket: $ticket, password: $password) { accessToken } }`;
-const CONNECTED = "{ connectedLogins { arta hasPassword } }";
+const CONNECTED = "{ connectedLogins { arta providers hasPassword } }";
 const DISCONNECT = "mutation { disconnectArta }";
+const LEAVE = "mutation ($provider: String!) { disconnectLogin(provider: $provider) }";
 
 const METHODS = "sso GET /auth/methods";
 const OPENED = "sso POST /auth/external/open";
@@ -25,14 +27,17 @@ describe("the types of login", () => {
   test("are the ones that are on in the SSO, which isn't asked every time", async () => {
     answer({
       [METHODS]: {
-        methods: ["password", "arta"],
+        methods: ["password", "arta", "google"],
         arta: { authorize_url: "https://site.test/oauth/authorize", client_id: "us" },
+        google: { authorize_url: "https://site.test/external/google", client_id: "us" },
       },
     });
     const { loginOptions } = await get("nobody", OPTIONS);
     expect(loginOptions).toEqual({
       password: true,
       arta: { authorizeUrl: "https://site.test/oauth/authorize", clientId: "us" },
+      google: { authorizeUrl: "https://site.test/external/google", clientId: "us" },
+      apple: null,
     });
     await get("nobody", OPTIONS);
     expect(routes()).toEqual([METHODS]);
@@ -43,7 +48,12 @@ describe("the types of login", () => {
       forgetLoginOptions();
       answer({ [METHODS]: older });
       const { loginOptions } = await get("nobody", OPTIONS);
-      expect(loginOptions).toEqual({ password: true, arta: null });
+      expect(loginOptions).toEqual({
+        password: true,
+        arta: null,
+        google: null,
+        apple: null,
+      });
     }
   });
 });
@@ -71,6 +81,8 @@ describe("logging in with ARTA", () => {
     const { openWithArta } = await get("nobody", OPEN, code);
     expect(openWithArta.login.accessToken).toBe("ana");
     expect(routes().slice(0, 3)).toEqual([OPENED, ROOM, CREATED]);
+    const [created] = asked().filter(({ route }) => route === CREATED);
+    expect(created.data).toEqual({ ticket: "t", send_email: true });
 
     answer({ [OPENED]: missing, [ROOM]: { full: true } });
     const { error } = await send("nobody", OPEN, code);
@@ -106,6 +118,7 @@ describe("logging in with ARTA", () => {
       [refusal(422, [{ msg: "secret" }]), "BAD_USER_INPUT"],
       [refusal(403, [{ type: "method" }]), "BAD_USER_INPUT"],
       [refusal(409, [{ type: "connected" }]), "BAD_USER_INPUT"],
+      [refusal(400, [{ type: "no_email", msg: "secret" }]), "BAD_USER_INPUT"],
       [refusal(500, "secret"), "SSO_UNAVAILABLE"],
     ];
     for (const [problem, expected] of cases) {
@@ -127,14 +140,24 @@ describe("the ARTA account of who is logged in", () => {
 
   test("is only shown and disconnected by them", async () => {
     answer({
-      "sso GET /auth/external": { providers: ["arta"], has_password: true },
+      "sso GET /auth/external": { providers: ["arta", "google", "github"], has_password: true },
       [GONE]: "",
     });
     const { connectedLogins } = await get("ana", CONNECTED);
-    expect(connectedLogins).toEqual({ arta: true, hasPassword: true });
+    expect(connectedLogins).toEqual({
+      arta: true,
+      providers: ["arta", "google"],
+      hasPassword: true,
+    });
     expect((await get("ana", DISCONNECT)).disconnectArta).toBe(true);
-    for (const query of [CONNECTED, DISCONNECT]) {
-      expect((await send("nobody", query)).error?.code).toBe("UNAUTHENTICATED");
+    await get("ana", LEAVE, { provider: "google" });
+    const gone = asked().filter(({ route }) => route === GONE);
+    expect(gone.map(({ data }) => data.provider)).toEqual(["arta", "google"]);
+    const wrong = await send("ana", LEAVE, { provider: "password" });
+    expect(wrong.error?.code).toBe("BAD_USER_INPUT");
+    for (const query of [CONNECTED, DISCONNECT, LEAVE]) {
+      const { error } = await send("nobody", query, { provider: "arta" });
+      expect(error?.code).toBe("UNAUTHENTICATED");
     }
   });
 

@@ -27,4 +27,14 @@ jobs:
           cache: yarn
       - run: yarn install --frozen-lockfile
       - run: yarn build
-      - run: yarn test
+      - run: yarn test --coverage --coverageReporters=text --coverageReporters=json-summary
+      - name: Show the coverage in the report
+        if: always()
+        run: |
+          {
+            echo "## Test coverage"
+            echo "| File | Lines | Branches |"
+            echo "|---|---:|---:|"
+            jq -r --arg root "$PWD/" 'to_entries | sort_by(.key != "total", .value.lines.pct)[]
+              | "| \(.key | ltrimstr($root)) | \(.value.lines.pct)% | \(.value.branches.pct)% |"' coverage/coverage-summary.json
+          } >> "$GITHUB_STEP_SUMMARY"

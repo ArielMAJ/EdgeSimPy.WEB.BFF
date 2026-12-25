@@ -5,6 +5,7 @@ import CurrentUserResponse from "../../graphql/resolvers/Auth/types/objects/Curr
 import keysToCamelCase from "../../utils/response-parser";
 import { isOnFor } from "../features/features.service";
 import { inLanguage } from "./languages";
+import { explainRefusal } from "./refusals";
 import { sso } from "./sso";
 
 export async function getCurrentUser(
@@ -57,6 +58,7 @@ export async function registerNewUser(
     headers: inLanguage(language),
   }).catch((error: any) => {
     if (error instanceof ApolloError) throw error;
+    explainRefusal(error);
     console.error(`[RegisterNewUser] Error during registration: ${error};`);
     if (error?.response?.data?.detail?.[0]) {
       throw new UserInputError("An error occurred during registration.", {

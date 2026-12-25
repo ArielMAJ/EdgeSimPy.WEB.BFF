@@ -1,6 +1,7 @@
 import { ApolloError, AuthenticationError } from "../../errors";
 import TokenResponse from "../../graphql/resolvers/Auth/types/objects/TokenResponse";
 import keysToCamelCase from "../../utils/response-parser";
+import { explainRefusal } from "./refusals";
 import { sso } from "./sso";
 
 export async function requestToken(
@@ -17,6 +18,7 @@ export async function requestToken(
     },
   }).catch((error: any) => {
     if (error instanceof ApolloError) throw error;
+    explainRefusal(error);
     console.error(
       `[LoginRequestResolver] Error while requesting token: ${error.message}`
     );

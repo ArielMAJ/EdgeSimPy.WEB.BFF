@@ -1,6 +1,8 @@
 import { Field, ObjectType } from "type-graphql";
 
-@ObjectType({ description: "Where to send the person, to log in with ARTA" })
+@ObjectType({
+  description: "Where to send the person, to log in with ARTA, Google or Apple",
+})
 export class ArtaLogin {
   @Field()
   authorizeUrl!: string;
@@ -16,12 +18,23 @@ export default class LoginOptions {
 
   @Field(() => ArtaLogin, { nullable: true })
   arta?: ArtaLogin;
+
+  @Field(() => ArtaLogin, { nullable: true })
+  google?: ArtaLogin;
+
+  @Field(() => ArtaLogin, { nullable: true })
+  apple?: ArtaLogin;
 }
 
 @ObjectType({ description: "How the logged in person can come back" })
 export class ConnectedLogins {
   @Field({ description: "With the ARTA account" })
   arta!: boolean;
+
+  @Field(() => [String], {
+    description: "Which ones are connected: arta, google and apple",
+  })
+  providers!: string[];
 
   @Field()
   hasPassword!: boolean;

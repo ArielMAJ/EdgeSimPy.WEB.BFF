@@ -166,8 +166,9 @@ export default class RunResolver {
       throw new ApolloError("This algorithm doesn't exist.", "NOT_FOUND");
     }
     const version = input.algorithmVersion ?? example.latest_version;
-    // The simulator has the code of its own, and an admin may have written others
-    return version === example.standard_version
+    // The simulator has the code of some. The others run like the ones of people, and
+    // so do the versions that an admin wrote
+    return version === example.standard_version && !example.source_url
       ? { algorithm: example.standard, algorithm_version: version }
       : { algorithm_uuid: example.uuid, algorithm_version: version };
   }

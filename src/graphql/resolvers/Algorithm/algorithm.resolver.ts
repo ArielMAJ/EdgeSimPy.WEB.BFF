@@ -229,6 +229,8 @@ const toAlgorithm = (record: AlgorithmRecord): Algorithm => ({
   latestVersion: record.latest_version,
   basedOn: record.based_on,
   paper: record.paper ?? null,
+  license: record.license ?? null,
+  sourceUrl: record.source_url ?? null,
   isWaiting: record.waiting ?? false,
   createdAt: utc(record.created_at),
   updatedAt: utc(record.updated_at),

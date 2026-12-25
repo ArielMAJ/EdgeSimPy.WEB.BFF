@@ -7,7 +7,7 @@ export const isUuid = (id: string): boolean =>
   /^[\da-f]{8}(-[\da-f]{4}){3}-[\da-f]{12}$/i.test(id);
 
 export interface ExampleRecord extends AlgorithmRecord {
-  /** Its name in the simulator, which is also its id here */
+  /** Its id here, and in the simulator when it has the code */
   standard: string;
   standard_version: number;
 }

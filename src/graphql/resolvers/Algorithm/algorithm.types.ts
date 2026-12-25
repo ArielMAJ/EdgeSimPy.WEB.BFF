@@ -55,6 +55,18 @@ export class Algorithm extends Shared {
   @Field(() => Paper, { nullable: true })
   paper!: Paper | null;
 
+  @Field(() => String, {
+    nullable: true,
+    description: "Of the code of others that it was adapted from",
+  })
+  license!: string | null;
+
+  @Field(() => String, {
+    nullable: true,
+    description: "Where that code is",
+  })
+  sourceUrl!: string | null;
+
   @Field({
     description:
       "For an admin to show it to everyone. It already opens by its link",
@@ -226,9 +238,12 @@ export interface AlgorithmRecord extends SharedRecord {
   /** Missing in earlier versions of the Logger */
   paper?: Paper | null;
   waiting?: boolean;
-  /** Of one that comes with the system, its name in the simulator */
+  /** The id of one that comes with the system */
   standard?: string | null;
   standard_version?: number | null;
+  /** Of one adapted from the code of others */
+  license?: string | null;
+  source_url?: string | null;
   uuid: string;
   name: string;
   description: string;

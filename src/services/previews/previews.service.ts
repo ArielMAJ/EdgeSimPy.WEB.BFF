@@ -109,18 +109,20 @@ export async function sendPreview(req: Request, res: Response): Promise<void> {
       "og:image:height": "630",
     }),
   };
+  const metas = [
+    ["name", "description", text],
+    ["name", "twitter:card", "summary_large_image"],
+    ...Object.entries(tags).map(([name, value]) => ["property", name, value]),
+  ]
+    .map(
+      ([key, name, value]) =>
+        `<meta ${key}="${name}" content="${escape(value)}">`
+    )
+    .join("");
   // Everything that people wrote is escaped, and the headers let no script run
   res.type("html").send(
     // nosemgrep: javascript.express.security.injection.raw-html-format.raw-html-format
-    `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${escape(title)}</title>` +
-      `<meta name="description" content="${escape(text)}"><meta name="twitter:card" content="summary_large_image">` +
-      Object.entries(tags)
-        .map(
-          ([name, value]) =>
-            `<meta property="${name}" content="${escape(value)}">`
-        )
-        .join("") +
-      "</head><body></body></html>"
+    `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${escape(title)}</title>${metas}</head><body></body></html>`
   );
 }
 

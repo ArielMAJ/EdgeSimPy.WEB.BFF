@@ -9,6 +9,7 @@ import {
   resetPassword,
   sendConfirmation,
 } from "../../../../services/authentication/email-links.service";
+import { languageOf } from "../../../../services/authentication/languages";
 import {
   RequestContext,
   requireUserToChange,
@@ -24,7 +25,11 @@ export default class EmailLinksResolver {
   async sendEmailConfirmation(@Ctx() context: RequestContext): Promise<boolean> {
     const { email } = await requireUserToChange(context);
     await consume("emails", addressOf(context.req));
-    await sendConfirmation(email, context.req.headers.authorization!);
+    await sendConfirmation(
+      email,
+      context.req.headers.authorization!,
+      languageOf(context.req)
+    );
     return true;
   }
 
@@ -50,7 +55,7 @@ export default class EmailLinksResolver {
   ): Promise<boolean> {
     requireValidEmail(email);
     await consume("emails", addressOf(req));
-    await requestPasswordReset(email.trim().toLowerCase());
+    await requestPasswordReset(email.trim().toLowerCase(), languageOf(req));
     return true;
   }
 
@@ -64,7 +69,7 @@ export default class EmailLinksResolver {
   ): Promise<boolean> {
     requireValidPassword(password);
     await consume("links", addressOf(req));
-    await resetPassword(token, password);
+    await resetPassword(token, password, languageOf(req));
     return true;
   }
 }

@@ -67,7 +67,9 @@ export default class SharingResolver {
     tellShared(
       user,
       `/${kind}/${idIn(id)}`,
-      now.emails.filter((email) => !before.emails.includes(email))
+      now.emails.filter((email) => !before.emails.includes(email)),
+      { kind, address: address.replace(/\/sharing$/, "") },
+      context.req.headers?.authorization
     );
     return now;
   }

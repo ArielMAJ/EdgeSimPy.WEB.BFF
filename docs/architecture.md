@@ -69,6 +69,7 @@ sequenceDiagram
 - The services behind it trust the account that it says, so they only accept requests with its key.
 - An address that someone writes is never opened. From the link of a paper only its number is used.
 - Emails go after the answer, and a problem with them doesn't undo what the person did.
+- The app says its language in `Accept-Language`. The SSO keeps it, so an email about something shared is in the language of who gets it.
 
 ## 4. From a change to production
 

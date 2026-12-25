@@ -1,15 +1,20 @@
 import { ApolloError, AuthenticationError, UserInputError } from "../../errors";
 import config from "../../config";
 import { getActive, isOnFor } from "../features/features.service";
+import { inLanguage } from "./languages";
 import { sso } from "./sso";
 
 /** Sends another link to confirm the email of the logged in person. */
 export const sendConfirmation = async (
   email: string,
-  authorization: string
+  authorization: string,
+  language?: string
 ) => {
   await requireEmails(email);
-  return ask("/auth/email-confirmation", undefined, authorization);
+  return ask("/auth/email-confirmation", undefined, {
+    Authorization: authorization,
+    ...inLanguage(language),
+  });
 };
 
 export const confirmEmail = async (token: string) => {
@@ -18,14 +23,25 @@ export const confirmEmail = async (token: string) => {
 };
 
 /** Ends the same way whether or not there is an account with this email. */
-export const requestPasswordReset = async (email: string) => {
+export const requestPasswordReset = async (
+  email: string,
+  language?: string
+) => {
   await requireEmails(email);
-  return ask("/auth/password-reset", { email });
+  return ask("/auth/password-reset", { email }, inLanguage(language));
 };
 
-export const resetPassword = async (token: string, password: string) => {
+export const resetPassword = async (
+  token: string,
+  password: string,
+  language?: string
+) => {
   await requireEmails();
-  return ask("/auth/password-reset/confirm", { token, password });
+  return ask(
+    "/auth/password-reset/confirm",
+    { token, password },
+    inLanguage(language)
+  );
 };
 
 /** A link doesn't say whose it is, so it works when at least some people have emails. */
@@ -49,11 +65,11 @@ function unavailable(): ApolloError {
 async function ask(
   path: string,
   data?: Record<string, string>,
-  authorization?: string
+  headers: Record<string, string> = {}
 ): Promise<void> {
   await sso("POST", path, {
     data,
-    headers: authorization ? { Authorization: authorization } : {},
+    headers,
   }).catch((error: any) => {
     if (error instanceof ApolloError) throw error;
     const status = error?.response?.status;

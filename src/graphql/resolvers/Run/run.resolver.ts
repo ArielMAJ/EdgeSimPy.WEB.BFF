@@ -153,7 +153,7 @@ export default class RunResolver {
     return true;
   }
 
-  /** Someone's, by its UUID, or an example, which only has the current version. */
+  /** Someone's, by its UUID, or one that comes with the system. */
   private async algorithmOf(user: Owner, input: RunInput) {
     if (isUuid(input.algorithm)) {
       return {
@@ -165,16 +165,16 @@ export default class RunResolver {
     if (!example) {
       throw new ApolloError("This algorithm doesn't exist.", "NOT_FOUND");
     }
-    return { algorithm: example.id, algorithm_version: example.version };
+    const version = input.algorithmVersion ?? example.latest_version;
+    // The simulator has the code of its own, and an admin may have written others
+    return version === example.standard_version
+      ? { algorithm: example.standard, algorithm_version: version }
+      : { algorithm_uuid: example.uuid, algorithm_version: version };
   }
 
   private async find(context: RequestContext, runId: string) {
     const user = await requireUser(context);
-    return orchestrator<RunRecord>(
-      user,
-      "GET",
-      `/runs/${idIn(runId)}`
-    );
+    return orchestrator<RunRecord>(user, "GET", `/runs/${idIn(runId)}`);
   }
 
   private scenarioOf(owner: Owner, scenarioId: string) {

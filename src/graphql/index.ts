@@ -15,6 +15,7 @@ import InfoResolver from "./resolvers/Info/queries/info";
 import FeatureResolver from "./resolvers/Feature/feature.resolver";
 import RunResolver from "./resolvers/Run/run.resolver";
 import ScenarioResolver from "./resolvers/Scenario/scenario.resolver";
+import TipsResolver from "./resolvers/Usage/tips.resolver";
 import UsageResolver from "./resolvers/Usage/usage.resolver";
 import { describeError } from "./describe-error";
 import { MAX_TOKENS, limitQuerySize } from "../services/protection/query-size";
@@ -38,6 +39,7 @@ export const buildAppSchema = () => {
       PublicationResolver,
       SharingResolver,
       UsageResolver,
+      TipsResolver,
       AdminResolver,
       FeatureResolver,
     ],

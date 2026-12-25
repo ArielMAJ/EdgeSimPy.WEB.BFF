@@ -7,6 +7,7 @@ import {
   requireUserToChange,
 } from "../../../services/authentication/session.service";
 import { tellShared } from "../../../services/notifications/notifications.service";
+import { addressOf as addressOfAlgorithm } from "../../../services/simulation/examples.service";
 import { idIn } from "../../../services/simulation/ids";
 import {
   Owner,
@@ -22,8 +23,12 @@ import {
 
 const MAX_EMAILS = 50;
 
-const addressOf = (kind: Shareable, id: string) =>
-  `/${kind}/${idIn(id)}/sharing`;
+const addressOf = async (user: Owner, kind: Shareable, id: string) =>
+  `${
+    kind === Shareable.algorithm
+      ? await addressOfAlgorithm(user, id)
+      : `/${kind}/${idIn(id)}`
+  }/sharing`;
 
 @Resolver()
 export default class SharingResolver {
@@ -34,7 +39,7 @@ export default class SharingResolver {
     @Arg("id", () => ID) id: string
   ): Promise<Sharing> {
     const user = await requireUser(context);
-    return orchestrator<Sharing>(user, "GET", addressOf(kind, id));
+    return orchestrator<Sharing>(user, "GET", await addressOf(user, kind, id));
   }
 
   @Mutation(() => Sharing, {
@@ -53,7 +58,7 @@ export default class SharingResolver {
       throw new UserInputError(`Share with up to ${MAX_EMAILS} people.`);
     }
     emails.forEach(requireValidEmail);
-    const address = addressOf(kind, id);
+    const address = await addressOf(user, kind, id);
     const before = await orchestrator<Sharing>(user, "GET", address);
     const now = await orchestrator<Sharing>(user, "PUT", address, {
       data: { visibility, emails },

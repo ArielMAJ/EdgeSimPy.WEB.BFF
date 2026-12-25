@@ -1,4 +1,4 @@
-import { UserInputError, notFound } from "../../../errors";
+import { UserInputError } from "../../../errors";
 import {
   Arg,
   Args,
@@ -16,19 +16,13 @@ import {
 } from "../../../services/authentication/session.service";
 import { consume } from "../../../services/protection/rate-limits";
 import {
-  findExample,
+  addressOf,
   getExamples,
-  isUuid,
 } from "../../../services/simulation/examples.service";
 import { orchestrator } from "../../../services/simulation/orchestrator.service";
 import { utc } from "../Scenario/scenario.resolver";
 import { listOf } from "../Sharing/sharing.resolver";
-import {
-  ListArgs,
-  Shareable,
-  Visibility,
-  toShared,
-} from "../Sharing/sharing.types";
+import { ListArgs, Shareable, toShared } from "../Sharing/sharing.types";
 import {
   Algorithm,
   AlgorithmCode,
@@ -36,7 +30,6 @@ import {
   AlgorithmRecord,
   AlgorithmVersion,
   CodeProblem,
-  ExampleRecord,
   NewAlgorithmInput,
   ProblemRecord,
   VersionInput,
@@ -48,10 +41,11 @@ const MAX_CODE_LENGTH = 100_000;
 @Resolver(() => Algorithm)
 export default class AlgorithmResolver {
   @Query(() => [Algorithm], {
-    description: "The ones that come with the system, as examples",
+    description:
+      "The ones that come with the system. Admins also see the ones they hid",
   })
   async algorithms(@Ctx() context: RequestContext): Promise<Algorithm[]> {
-    return (await getExamples(await requireUser(context))).map(fromExample);
+    return (await getExamples(await requireUser(context))).map(toAlgorithm);
   }
 
   @Query(() => [Algorithm], { description: "The ones of people, newest first" })
@@ -74,10 +68,12 @@ export default class AlgorithmResolver {
     @Arg("id", () => ID) id: string
   ): Promise<Algorithm> {
     const user = await requireUser(context);
-    const example = await findExample(user, id);
-    if (example) return fromExample(example);
     return toAlgorithm(
-      await orchestrator<AlgorithmRecord>(user, "GET", addressOf(id))
+      await orchestrator<AlgorithmRecord>(
+        user,
+        "GET",
+        await addressOf(user, id)
+      )
     );
   }
 
@@ -87,12 +83,10 @@ export default class AlgorithmResolver {
     @Arg("id", () => ID) id: string
   ): Promise<AlgorithmVersion[]> {
     const user = await requireUser(context);
-    const example = await findExample(user, id);
-    if (example) return [codeOfExample(example)];
     const records = await orchestrator<VersionRecord[]>(
       user,
       "GET",
-      `${addressOf(id)}/versions`
+      `${await addressOf(user, id)}/versions`
     );
     return records.map(toVersion);
   }
@@ -104,15 +98,10 @@ export default class AlgorithmResolver {
     @Arg("version", () => Int) version: number
   ): Promise<AlgorithmCode> {
     const user = await requireUser(context);
-    const example = await findExample(user, id);
-    if (example) {
-      if (example.version === version) return codeOfExample(example);
-      throw notFound();
-    }
     const record = await orchestrator<VersionRecord & { code: string }>(
       user,
       "GET",
-      `${addressOf(id)}/versions/${version}`
+      `${await addressOf(user, id)}/versions/${version}`
     );
     return { ...toVersion(record), code: record.code };
   }
@@ -176,7 +165,7 @@ export default class AlgorithmResolver {
       await orchestrator<AlgorithmRecord>(
         user,
         "POST",
-        `${addressOf(id)}/versions`,
+        `${await addressOf(user, id)}/versions`,
         {
           data: {
             code: input.code,
@@ -196,12 +185,17 @@ export default class AlgorithmResolver {
   ): Promise<Algorithm> {
     const user = await requireUserToChange(context);
     return toAlgorithm(
-      await orchestrator<AlgorithmRecord>(user, "PATCH", addressOf(id), {
-        data: {
-          name: input.name.trim(),
-          description: input.description.trim(),
-        },
-      })
+      await orchestrator<AlgorithmRecord>(
+        user,
+        "PATCH",
+        await addressOf(user, id),
+        {
+          data: {
+            name: input.name.trim(),
+            description: input.description.trim(),
+          },
+        }
+      )
     );
   }
 
@@ -213,14 +207,9 @@ export default class AlgorithmResolver {
     @Arg("id", () => ID) id: string
   ): Promise<boolean> {
     const user = await requireUserToChange(context);
-    await orchestrator(user, "DELETE", addressOf(id));
+    await orchestrator(user, "DELETE", await addressOf(user, id));
     return true;
   }
-}
-
-export function addressOf(id: string): string {
-  if (!isUuid(id)) throw notFound();
-  return `/algorithms/${id}`;
 }
 
 function requireShortCode(code: string): void {
@@ -233,40 +222,16 @@ function requireShortCode(code: string): void {
 
 const toAlgorithm = (record: AlgorithmRecord): Algorithm => ({
   ...toShared(record),
-  id: record.uuid,
+  id: record.standard ?? record.uuid,
   name: record.name,
   description: record.description,
-  isExample: false,
+  isExample: !!record.standard,
   latestVersion: record.latest_version,
   basedOn: record.based_on,
   paper: record.paper ?? null,
   isWaiting: record.waiting ?? false,
   createdAt: utc(record.created_at),
   updatedAt: utc(record.updated_at),
-});
-
-const fromExample = (example: ExampleRecord): Algorithm => ({
-  id: example.id,
-  name: example.name,
-  description: example.description,
-  isExample: true,
-  latestVersion: example.version,
-  basedOn: null,
-  paper: example.paper ?? null,
-  isWaiting: false,
-  createdAt: null,
-  updatedAt: null,
-  mine: false,
-  ownerName: "",
-  ownerEmail: null,
-  visibility: Visibility.public,
-});
-
-const codeOfExample = ({ version, code }: ExampleRecord): AlgorithmCode => ({
-  number: version,
-  note: "",
-  createdAt: null,
-  code,
 });
 
 const toVersion = (record: VersionRecord): AlgorithmVersion => ({

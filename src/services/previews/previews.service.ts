@@ -4,7 +4,7 @@ import type {
   AlgorithmRecord,
   Paper,
 } from "../../graphql/resolvers/Algorithm/algorithm.types";
-import { findExample } from "../simulation/examples.service";
+import { addressOf, findExample } from "../simulation/examples.service";
 import { idIn } from "../simulation/ids";
 import { RunRecord, orchestrator } from "../simulation/orchestrator.service";
 
@@ -29,13 +29,11 @@ const GENERIC: Preview = { title: NAME, text: ABOUT };
 const READERS = new Map(
   Object.entries({
     algorithms: async (id) => {
-      const algorithm =
-        (await findExample(NOBODY, id)) ??
-        (await orchestrator<AlgorithmRecord>(
-          NOBODY,
-          "GET",
-          `/algorithms/${idIn(id)}`
-        ));
+      const algorithm = await orchestrator<AlgorithmRecord>(
+        NOBODY,
+        "GET",
+        await addressOf(NOBODY, id)
+      );
       return {
         title: algorithm.name,
         text: join(algorithm.description, aboutPaper(algorithm.paper)),

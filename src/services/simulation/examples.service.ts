@@ -1,26 +1,41 @@
-import { ExampleRecord } from "../../graphql/resolvers/Algorithm/algorithm.types";
+import { notFound } from "../../errors";
+import { AlgorithmRecord } from "../../graphql/resolvers/Algorithm/algorithm.types";
 import { Owner, orchestrator } from "./orchestrator.service";
-
-const REMEMBER_FOR_MS = 5 * 60 * 1000;
-let known: { examples: Promise<ExampleRecord[]>; until: number } | null = null;
-
-/** The algorithms that come with the system. They only change with a new version of it. */
-export function getExamples(user: Owner): Promise<ExampleRecord[]> {
-  if (!known || known.until < Date.now()) {
-    const examples = orchestrator<ExampleRecord[]>(
-      user,
-      "GET",
-      "/runs/algorithms"
-    );
-    known = { examples, until: Date.now() + REMEMBER_FOR_MS };
-    examples.catch(() => (known = null));
-  }
-  return known.examples;
-}
-
-export const findExample = async (user: Owner, id: string) =>
-  (await getExamples(user)).find((example) => example.id === id);
 
 /** The others are identified by a UUID. */
 export const isUuid = (id: string): boolean =>
   /^[\da-f]{8}(-[\da-f]{4}){3}-[\da-f]{12}$/i.test(id);
+
+export interface ExampleRecord extends AlgorithmRecord {
+  /** Its name in the simulator, which is also its id here */
+  standard: string;
+  standard_version: number;
+}
+
+/**
+ * The algorithms that come with the system, the first ones first. They are asked every
+ * time, as admins can change and hide them.
+ */
+export async function getExamples(user: Owner): Promise<ExampleRecord[]> {
+  const found = await orchestrator<ExampleRecord[]>(
+    user,
+    "GET",
+    "/algorithms/standard"
+  );
+  return [...found].reverse();
+}
+
+export const findExample = async (
+  user: Owner,
+  id: string
+): Promise<ExampleRecord | undefined> =>
+  isUuid(id) || !/^[a-z][a-z0-9_]{0,39}$/.test(id)
+    ? undefined
+    : (await getExamples(user)).find(({ standard }) => standard === id);
+
+/** The address of any of them in the other services. */
+export async function addressOf(user: Owner, id: string): Promise<string> {
+  const uuid = isUuid(id) ? id : (await findExample(user, id))?.uuid;
+  if (!uuid) throw notFound();
+  return `/algorithms/${uuid}`;
+}

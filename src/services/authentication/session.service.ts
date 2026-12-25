@@ -10,6 +10,7 @@ import { isOnFor } from "../features/features.service";
 import { consume } from "../protection/rate-limits";
 import { orchestrator } from "../simulation/orchestrator.service";
 import { howToGetMore } from "./owner";
+import { sso } from "./sso";
 import { getCurrentUser } from "./user.service";
 
 export interface RequestContext {
@@ -20,10 +21,10 @@ export interface RequestContext {
 
 const REMEMBER_FOR_MS = 30 * 1000;
 const MAX_REMEMBERED = 1000;
-const sessions = new Map<
-  string,
-  { user: Promise<CurrentUserResponse>; until: number }
->();
+/** Until when the place of each account here isn't checked again */
+const places = new Map<number, number>();
+/** Questions to the SSO that weren't answered yet */
+const asking = new Map<string, Promise<CurrentUserResponse>>();
 
 /** Returns the logged in user or refuses the operation. */
 export function requireUser(
@@ -72,49 +73,66 @@ async function authenticate(
   authorization?: string,
 ): Promise<CurrentUserResponse> {
   if (!authorization) throw new AuthenticationError("Log in to continue.");
-  const user = await remember(authorization);
+  const user = await askOnce(authorization);
   await consume("account", String(user.id));
   return user;
 }
 
 /**
- * The answers of the other services are remembered for a few seconds, since the app
- * asks for updates often while a simulation runs. Many requests at the same time wait
- * for the same answer.
+ * The SSO is asked in every request, as a login can end at any moment. Many requests at
+ * the same time wait for the same answer.
  */
-function remember(authorization: string): Promise<CurrentUserResponse> {
+function askOnce(authorization: string): Promise<CurrentUserResponse> {
   const key = createHash("sha256").update(authorization).digest("hex");
-  const known = sessions.get(key);
-  if (known && known.until > Date.now()) return known.user;
-
-  const user = identify(authorization);
-  user.then(
-    // Asked again each time, so confirming the email works at once
-    ({ hasProvenEmail }) => hasProvenEmail || sessions.delete(key),
-    () => sessions.delete(key),
-  );
-  if (sessions.size >= MAX_REMEMBERED) sessions.clear();
-  sessions.set(key, { user, until: Date.now() + REMEMBER_FOR_MS });
+  const known = asking.get(key);
+  if (known) return known;
+  const user = identify(authorization).finally(() => asking.delete(key));
+  asking.set(key, user);
   return user;
 }
+
+/** Ends the login everywhere there is a copy of it. */
+export async function logOut(authorization?: string): Promise<void> {
+  if (!authorization) return;
+  await sso("POST", "/auth/logout", {
+    headers: { Authorization: authorization },
+  }).catch((error) => {
+    // It had already ended
+    if (error?.response?.status === 401) return;
+    if (error instanceof ApolloError) throw error;
+    console.error("[Session] Logging out failed:", error?.response?.status);
+    throw loginUnavailable();
+  });
+}
+
+const loginUnavailable = () =>
+  new ApolloError(
+    "The login service is not available. Try again soon.",
+    "SSO_UNAVAILABLE",
+  );
 
 export async function identify(
   authorization: string,
 ): Promise<CurrentUserResponse> {
   const user = await getCurrentUser(authorization).catch((error) => {
     if (error instanceof ApolloError) throw error;
+    if (error?.response?.data?.detail?.[0]?.type === "replaced") {
+      throw new AuthenticationError("You logged in somewhere else.", {
+        reason: "REPLACED",
+      });
+    }
     if ([401, 403].includes(error?.response?.status)) {
       throw new AuthenticationError("Your session expired. Log in again.");
     }
     console.error("[Session] SSO request failed:", error.message);
-    throw new ApolloError(
-      "The login service is not available. Try again soon.",
-      "SSO_UNAVAILABLE",
-    );
+    throw loginUnavailable();
   });
   user.hasProvenEmail =
     user.isEmailConfirmed || !(await isOnFor(user.email, "emails"));
+  if ((places.get(user.id) ?? 0) > Date.now()) return user;
   await enter(user);
+  if (places.size >= MAX_REMEMBERED) places.clear();
+  places.set(user.id, Date.now() + REMEMBER_FOR_MS);
   return user;
 }
 

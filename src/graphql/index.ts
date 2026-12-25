@@ -6,6 +6,7 @@ import AdminResolver from "./resolvers/Admin/admin.resolver";
 import AlgorithmResolver from "./resolvers/Algorithm/algorithm.resolver";
 import SharingResolver from "./resolvers/Sharing/sharing.resolver";
 import LoginRequestResolver from "./resolvers/Auth/mutations/loginRequest";
+import LogOutResolver from "./resolvers/Auth/mutations/logOut";
 import EmailLinksResolver from "./resolvers/Auth/mutations/emailLinks";
 import RegisterRequestResolver from "./resolvers/Auth/mutations/registerRequest";
 import GetCurrentUserResolver from "./resolvers/Auth/queries/currentUser";
@@ -27,6 +28,7 @@ export const buildAppSchema = () => {
       GetCurrentUserResolver,
       RegisterRequestResolver,
       LoginRequestResolver,
+      LogOutResolver,
       EmailLinksResolver,
       InfoResolver,
       ScenarioResolver,

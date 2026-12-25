@@ -52,6 +52,8 @@ export function describeError(error: GraphQLFormattedError, original: unknown) {
       externalError?.code ||
       error?.extensions?.code ||
       "INTERNAL_SERVER_ERROR",
+    // Why the login ended, when it isn't only time
+    reason: error.extensions?.reason,
     path: error.path,
     type: firstExternalError?.type,
     loc: firstExternalError?.loc,

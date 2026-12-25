@@ -25,6 +25,11 @@ export default joi
       .default("http://localhost:3001")
       .uri()
       .description("URL of the ARTA SSO service"),
+    ARTA_SSO_API_KEY: joi
+      .string()
+      .allow("")
+      .default("")
+      .description("Says to the SSO that it is this project"),
     ARTA_SSO_BYPASS_SECRET: joi
       .string()
       .empty("")

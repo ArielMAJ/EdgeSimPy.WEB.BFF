@@ -24,7 +24,7 @@
     "express": "^4.22.1",
     "graphql": "^16.15.0",
     "graphql-scalars": "^2.0.1",
-    "ioredis": "^5",
+    "ioredis": "^6",
     "joi": "^18.3.2",
     "rate-limiter-flexible": "^11",
     "reflect-metadata": "^0.2.2",

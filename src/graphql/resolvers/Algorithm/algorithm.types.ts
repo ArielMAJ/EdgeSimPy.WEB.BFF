@@ -52,6 +52,12 @@ export class Algorithm extends Shared {
   @Field(() => Paper, { nullable: true })
   paper!: Paper | null;
 
+  @Field({
+    description:
+      "For an admin to show it to everyone. It already opens by its link",
+  })
+  isWaiting!: boolean;
+
   @Field(() => Date, { nullable: true })
   createdAt!: Date | null;
 
@@ -226,6 +232,7 @@ export interface PublicationRequestRecord extends PublicationRecord {
 export interface AlgorithmRecord extends SharedRecord {
   /** Missing in earlier versions of the Logger */
   paper?: Paper | null;
+  waiting?: boolean;
   uuid: string;
   name: string;
   description: string;

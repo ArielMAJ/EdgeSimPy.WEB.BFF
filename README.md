@@ -11,6 +11,10 @@ Scenario files and results don't pass through GraphQL. The BFF hands out **links
 
 **Public algorithms** are approved by an admin first. Whoever asks can add a paper: from its DOI, `src/services/papers` reads the title, authors and abstract at Crossref, DataCite or OpenAlex, and never opens the link that was written.
 
+While it waits, an algorithm already opens by its link, and isn't listed.
+
+**Previews of links**: the site sends chats, such as WhatsApp, to `/preview/<kind>/<id>`, which says the name, the description and the paper of what anyone with the link can open. The rest looks like the app itself.
+
 **Emails** go through [ARTA.Notifications](https://github.com/ArielMAJ/ARTA.Notifications) after the answer: to who something is shared with, and to `ADMIN_EMAILS` when something waits for approval. Only people who have the feature `emails` get them, and only up to a limit per account and day.
 
 **Features** that admins turn on and off are listed in `src/services/features/features.service.ts`, and [ARTA.Flags](https://github.com/ArielMAJ/ARTA.Flags) remembers which ones are on. They are off until an admin turns them on, and when `ARTA_FLAGS_URL` is empty.

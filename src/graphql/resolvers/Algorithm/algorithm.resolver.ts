@@ -240,6 +240,7 @@ const toAlgorithm = (record: AlgorithmRecord): Algorithm => ({
   latestVersion: record.latest_version,
   basedOn: record.based_on,
   paper: record.paper ?? null,
+  isWaiting: record.waiting ?? false,
   createdAt: utc(record.created_at),
   updatedAt: utc(record.updated_at),
 });
@@ -252,6 +253,7 @@ const fromExample = (example: ExampleRecord): Algorithm => ({
   latestVersion: example.version,
   basedOn: null,
   paper: example.paper ?? null,
+  isWaiting: false,
   createdAt: null,
   updatedAt: null,
   mine: false,

@@ -10,6 +10,7 @@ import { isOnFor } from "../features/features.service";
 import { consume } from "../protection/rate-limits";
 import { orchestrator } from "../simulation/orchestrator.service";
 import { howToGetMore } from "./owner";
+import { languageOf } from "./languages";
 import { sso } from "./sso";
 import { getCurrentUser } from "./user.service";
 
@@ -30,7 +31,10 @@ const asking = new Map<string, Promise<CurrentUserResponse>>();
 export function requireUser(
   context: RequestContext,
 ): Promise<CurrentUserResponse> {
-  context.user ??= authenticate(context.req.headers.authorization);
+  context.user ??= authenticate(
+    context.req.headers.authorization,
+    languageOf(context.req),
+  );
   return context.user;
 }
 
@@ -71,9 +75,10 @@ export async function requireConfirmedUser(
 
 async function authenticate(
   authorization?: string,
+  language?: string,
 ): Promise<CurrentUserResponse> {
   if (!authorization) throw new AuthenticationError("Log in to continue.");
-  const user = await askOnce(authorization);
+  const user = await askOnce(authorization, language);
   await consume("account", String(user.id));
   return user;
 }
@@ -82,11 +87,14 @@ async function authenticate(
  * The SSO is asked in every request, as a login can end at any moment. Many requests at
  * the same time wait for the same answer.
  */
-function askOnce(authorization: string): Promise<CurrentUserResponse> {
-  const key = createHash("sha256").update(authorization).digest("hex");
+function askOnce(
+  authorization: string,
+  language?: string,
+): Promise<CurrentUserResponse> {
+  const key = createHash("sha256").update(`${language} ${authorization}`).digest("hex");
   const known = asking.get(key);
   if (known) return known;
-  const user = identify(authorization).finally(() => asking.delete(key));
+  const user = identify(authorization, language).finally(() => asking.delete(key));
   asking.set(key, user);
   return user;
 }
@@ -113,8 +121,9 @@ const loginUnavailable = () =>
 
 export async function identify(
   authorization: string,
+  language?: string,
 ): Promise<CurrentUserResponse> {
-  const user = await getCurrentUser(authorization).catch((error) => {
+  const user = await getCurrentUser(authorization, language).catch((error) => {
     if (error instanceof ApolloError) throw error;
     if (error?.response?.data?.detail?.[0]?.type === "replaced") {
       throw new AuthenticationError("You logged in somewhere else.", {

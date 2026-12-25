@@ -4,15 +4,15 @@ import config from "../../config";
 import CurrentUserResponse from "../../graphql/resolvers/Auth/types/objects/CurrentUserResponse";
 import keysToCamelCase from "../../utils/response-parser";
 import { isOnFor } from "../features/features.service";
+import { inLanguage } from "./languages";
 import { sso } from "./sso";
 
 export async function getCurrentUser(
-  bearerToken: string
+  bearerToken: string,
+  language?: string
 ): Promise<CurrentUserResponse> {
   const response = await sso("GET", "/user/me", {
-    headers: {
-      Authorization: bearerToken,
-    },
+    headers: { Authorization: bearerToken, ...inLanguage(language) },
   });
 
   const camelCaseData = keysToCamelCase(response.data);
@@ -44,7 +44,8 @@ function isAdmin(user: {
 export async function registerNewUser(
   fullName: string,
   email: string,
-  password: string
+  password: string,
+  language?: string
 ): Promise<RegisterResponse & { id?: number }> {
   const response = await sso("POST", "/user/register", {
     data: {
@@ -53,6 +54,7 @@ export async function registerNewUser(
       password,
       send_email: await isOnFor(email, "emails"),
     },
+    headers: inLanguage(language),
   }).catch((error: any) => {
     if (error instanceof ApolloError) throw error;
     console.error(`[RegisterNewUser] Error during registration: ${error};`);

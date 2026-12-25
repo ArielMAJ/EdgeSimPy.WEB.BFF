@@ -1,4 +1,5 @@
 import { Arg, Ctx, Mutation, Resolver } from "type-graphql";
+import { languageOf } from "../../../../services/authentication/languages";
 import {
   RequestContext,
   enter,
@@ -22,7 +23,12 @@ export default class RegisterRequestResolver {
     await consume("register", addressOf(req));
     requireValidAccount(fullName, email, password);
     await requireRoomFor(email);
-    const user = await registerNewUser(fullName, email, password);
+    const user = await registerNewUser(
+      fullName,
+      email,
+      password,
+      languageOf(req)
+    );
     // Others may have taken the last places meanwhile
     if (user.id) await enter({ id: user.id, isAdmin: false, email, name: fullName });
     return user;

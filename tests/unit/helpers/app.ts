@@ -98,14 +98,22 @@ let schema: Promise<GraphQLSchema> | undefined;
 export const appSchema = () => (schema ??= buildAppSchema());
 
 /** Sends a query like the app does. */
-export async function send(who: Who, source: string, variables = {}) {
+export async function send(
+  who: Who,
+  source: string,
+  variables = {},
+  more: Record<string, string> = {}
+) {
   const { data, errors } = await graphql({
     schema: await appSchema(),
     source,
     variableValues: variables,
     contextValue: {
       req: {
-        headers: who === "nobody" ? {} : { authorization: `Bearer ${who}` },
+        headers: {
+          ...more,
+          ...(who !== "nobody" && { authorization: `Bearer ${who}` }),
+        },
         socket: { remoteAddress: "10.0.0.1" },
       },
     },
@@ -115,8 +123,13 @@ export async function send(who: Who, source: string, variables = {}) {
 }
 
 /** The answer of something that has to work. */
-export async function get(who: Who, source: string, variables = {}) {
-  const { data, error } = await send(who, source, variables);
+export async function get(
+  who: Who,
+  source: string,
+  variables = {},
+  headers: Record<string, string> = {}
+) {
+  const { data, error } = await send(who, source, variables, headers);
   expect(error).toBeUndefined();
   return JSON.parse(JSON.stringify(data));
 }

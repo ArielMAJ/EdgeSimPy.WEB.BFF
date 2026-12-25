@@ -19,6 +19,8 @@ While it waits, an algorithm already opens by its link, and isn't listed.
 
 **Features** that admins turn on and off are listed in `src/services/features/features.service.ts`, and [ARTA.Flags](https://github.com/ArielMAJ/ARTA.Flags) remembers which ones are on. They are off until an admin turns them on, and when `ARTA_FLAGS_URL` is empty.
 
+How the parts fit together: [docs/architecture.md](docs/architecture.md).
+
 ## Table of Contents
 
 - [EdgeSimPy WEB BFF](#edgesimpy-web-backend-for-frontend-bff)

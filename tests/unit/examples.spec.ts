@@ -74,6 +74,19 @@ test("the simulator runs its own code, and what an admin wrote goes with the run
   });
 });
 
+test("one from another repository runs like the ones of people", async () => {
+  const source_url = "https://github.com/someone/algorithms";
+  const thea = { ...example("thea", THEA), license: "GPL-3.0", source_url };
+  ask.mockResolvedValue([thea]);
+  const input = { algorithm: "thea", algorithmVersion: 2 };
+  expect(await (new RunResolver() as any).algorithmOf(user, input)).toEqual({
+    algorithm_uuid: THEA,
+    algorithm_version: 2,
+  });
+  const [listed] = await new AlgorithmResolver().algorithms({} as any);
+  expect(listed).toMatchObject({ license: "GPL-3.0", sourceUrl: source_url });
+});
+
 test("only the names of tips go to an address", async () => {
   const tips = new TipsResolver();
   await tips.closeTip({} as any, "new-simulation");

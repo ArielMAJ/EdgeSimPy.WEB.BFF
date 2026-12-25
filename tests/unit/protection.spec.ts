@@ -6,7 +6,9 @@ import { parse } from "graphql/language";
 import { validate } from "graphql/validation";
 import {
   addressOf,
+  acceptOnlyQueries,
   allowOnlyTheApp,
+  answerNotFound,
   answerWrongRequests,
   limitAddress,
   protect,
@@ -126,7 +128,9 @@ describe("What arrives", () => {
   beforeAll(() => {
     const app = express();
     app.use(protect, express.json({ limit: "1kb" }), refuseStrangeText);
-    app.post("/", (_req, res) => res.json({ ok: true }));
+    app.use("/graphql", acceptOnlyQueries);
+    app.post(["/", "/graphql"], (_req, res) => res.json({ ok: true }));
+    app.use(answerNotFound);
     app.use(answerWrongRequests);
     server = app.listen(0);
     url = `http://127.0.0.1:${(server.address() as AddressInfo).port}/`;
@@ -153,6 +157,26 @@ describe("What arrives", () => {
     ]) {
       expect((await post(body)).status).toBe(400);
     }
+  });
+
+  it("is only a query sent as JSON", async () => {
+    const send = async (path: string, method: string, type = "", body = "") => {
+      const response = await fetch(url + path, {
+        method,
+        ...(type && { headers: { "Content-Type": type }, body }),
+      });
+      expect(response.headers.get("content-type")).toMatch(/json/);
+      expect(await response.text()).not.toMatch(/apollo|graphql|cannot/i);
+      return response.status;
+    };
+    const json = "application/json";
+    expect(await send("graphql", "POST", json, '{"query":"{ a }"}')).toBe(200);
+    expect(await send("graphql?query={a}", "GET")).toBe(400);
+    expect(await send("graphql", "POST", "text/plain", "{ a }")).toBe(400);
+    for (const body of ["[]", "{}", '{"query":1}']) {
+      expect(await send("graphql", "POST", json, body)).toBe(400);
+    }
+    expect(await send(".env", "GET")).toBe(404);
   });
 
   it("is refused without showing how this works", async () => {

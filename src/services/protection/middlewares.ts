@@ -37,6 +37,25 @@ const isStrange = (value: unknown): boolean =>
       typeof value === "object" &&
       Object.entries(value).some((pair) => pair.some(isStrange));
 
+/** Only what the app sends. The library would answer the rest with its own name. */
+export function acceptOnlyQueries(
+  req: Request,
+  res: Response,
+  next: NextFunction
+): void {
+  const isQuery =
+    req.method === "POST" &&
+    req.is("application/json") &&
+    typeof req.body?.query === "string";
+  if (isQuery) next();
+  else refuse(res, 400, "This request is not valid.", "BAD_REQUEST");
+}
+
+/** Any other address */
+export function answerNotFound(_req: Request, res: Response): void {
+  refuse(res, 404, "There is nothing here.", "NOT_FOUND");
+}
+
 /** Too large, or not JSON. Without the details of the error. */
 export function answerWrongRequests(
   error: { status?: number },
@@ -93,6 +112,8 @@ export function allowOnlyTheApp(
     return;
   }
   res.set({
+    // It is one of the exact addresses allowed above
+    // nosemgrep: javascript.express.security.cors-misconfiguration.cors-misconfiguration
     "Access-Control-Allow-Origin": origin,
     "Access-Control-Allow-Methods": "GET, POST, PUT, OPTIONS",
     "Access-Control-Allow-Headers": "Authorization, Content-Type",

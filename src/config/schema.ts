@@ -76,6 +76,13 @@ export default joi
       .uri()
       .empty("")
       .description("Where requests are counted, shared by all instances"),
+    LIMITS_MULTIPLIER: joi
+      .number()
+      .min(1)
+      .default(1)
+      .description(
+        "Allows this many times more requests, only to attack it in tests. It does nothing on Vercel"
+      ),
     CLIENT_ADDRESS_HEADER: joi
       .string()
       .lowercase()

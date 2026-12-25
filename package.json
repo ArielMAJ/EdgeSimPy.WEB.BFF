@@ -1,6 +1,6 @@
 {
   "name": "edge-sim-py.web.bff",
-  "version": "0.13.2",
+  "version": "0.14.0",
   "license": "ISC",
   "description": "EdgeSimPy.WEB.BFF: EdgeSimPy's web system's backend-for-frontend.",
   "main": "src/app.ts",
@@ -37,7 +37,7 @@
     "jest": "^30.5.2",
     "ts-jest": "^29.2",
     "ts-node-dev": "^2.0.0",
-    "typescript": "^5.6"
+    "typescript": "~6.0.3"
   },
   "repository": {
     "type": "git",

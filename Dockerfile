@@ -22,6 +22,10 @@ ENV NODE_ENV=production
 
 WORKDIR /app
 
+# Nothing here installs packages, and these come with their own vulnerable libraries
+RUN rm -rf /usr/local/lib/node_modules /opt/yarn-* \
+    /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack /usr/local/bin/yarn /usr/local/bin/yarnpkg
+
 # Where local files are kept, for a user that isn't root
 RUN mkdir /storage && chown node:node /storage
 

@@ -112,6 +112,8 @@ export function allowOnlyTheApp(
     return;
   }
   res.set({
+    // It is one of the exact addresses allowed above
+    // nosemgrep: javascript.express.security.cors-misconfiguration.cors-misconfiguration
     "Access-Control-Allow-Origin": origin,
     "Access-Control-Allow-Methods": "GET, POST, PUT, OPTIONS",
     "Access-Control-Allow-Headers": "Authorization, Content-Type",

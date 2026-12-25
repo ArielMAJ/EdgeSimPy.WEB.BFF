@@ -10,7 +10,7 @@ updates:
     groups:
       all:
         update-types: [minor, patch]
-    # Follows the version of Node that runs it, in the Dockerfile
+    # Follows the version of Node in `engines`, which changes by hand
     ignore:
       - dependency-name: "@types/node"
         update-types: ["version-update:semver-major"]

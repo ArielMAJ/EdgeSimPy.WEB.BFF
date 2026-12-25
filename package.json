@@ -1,6 +1,6 @@
 {
   "name": "edge-sim-py.web.bff",
-  "version": "0.13.1",
+  "version": "0.13.2",
   "license": "ISC",
   "description": "EdgeSimPy.WEB.BFF: EdgeSimPy's web system's backend-for-frontend.",
   "main": "src/app.ts",
@@ -33,7 +33,7 @@
   "devDependencies": {
     "@types/express": "^4.17.11",
     "@types/jest": "^30.0.0",
-    "@types/node": "^22",
+    "@types/node": "^26.6.12",
     "jest": "^30.5.2",
     "ts-jest": "^29.2",
     "ts-node-dev": "^2.0.0",
@@ -53,12 +53,14 @@
     "url": "https://github.com/ArielMAJ/EdgeSimPy.WEB.BFF/issues"
   },
   "engines": {
-    "node": ">=22"
+    "node": "26.x"
   },
   "resolutions": {
     "@graphql-tools/utils": "^12.0.2",
     "@protobufjs/utf8": "^1.1.1",
+    "glob": "^14.0.6",
     "graphql-scalars": "^2.0.1",
+    "minimatch": "11.0.16",
     "proxy-addr": "^2.0.8",
     "sha.js": "^2.4.12"
   }

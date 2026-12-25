@@ -18,6 +18,7 @@ const loadConfig = (schema: Joi.ObjectSchema, envs: NodeJS.ProcessEnv) => {
   return {
     PORT: envVars.PORT,
     ARTA_SSO_URL: envVars.ARTA_SSO_URL,
+    ARTA_SSO_API_KEY: envVars.ARTA_SSO_API_KEY,
     ARTA_SSO_BYPASS_SECRET: envVars.ARTA_SSO_BYPASS_SECRET,
     ARTA_FLAGS_URL: envVars.ARTA_FLAGS_URL,
     ARTA_FLAGS_API_KEY: envVars.ARTA_FLAGS_API_KEY,

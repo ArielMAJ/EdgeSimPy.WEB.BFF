@@ -9,6 +9,12 @@ export class Limits {
   @Field(() => Int)
   maxScenarios!: number;
 
+  @Field(() => Int, {
+    nullable: true,
+    description: "Without it, a change keeps the one there was",
+  })
+  maxAlgorithms?: number | null;
+
   @Field(() => Int)
   maxSavedRuns!: number;
 
@@ -49,6 +55,9 @@ export class GrantInput {
   maxScenarios?: number | null;
 
   @Field(() => Int, { nullable: true })
+  maxAlgorithms?: number | null;
+
+  @Field(() => Int, { nullable: true })
   maxSavedRuns?: number | null;
 
   @Field(() => Int, { nullable: true })
@@ -67,6 +76,9 @@ export class Grant {
 
   @Field(() => Int, { nullable: true })
   maxScenarios!: number | null;
+
+  @Field(() => Int, { nullable: true })
+  maxAlgorithms!: number | null;
 
   @Field(() => Int, { nullable: true })
   maxSavedRuns!: number | null;

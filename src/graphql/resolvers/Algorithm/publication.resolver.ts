@@ -12,10 +12,12 @@ import {
   readPaper,
 } from "../../../services/papers/papers.service";
 import { consume } from "../../../services/protection/rate-limits";
-import { isUuid } from "../../../services/simulation/examples.service";
+import {
+  addressOf,
+  isUuid,
+} from "../../../services/simulation/examples.service";
 import { orchestrator } from "../../../services/simulation/orchestrator.service";
 import { utc } from "../Scenario/scenario.resolver";
-import { addressOf } from "./algorithm.resolver";
 import {
   Paper,
   PaperInput,
@@ -53,7 +55,7 @@ export default class PublicationResolver {
     const record = await orchestrator<PublicationRecord | null>(
       user,
       "GET",
-      `${addressOf(id)}/publication`
+      `${await addressOf(user, id)}/publication`
     );
     return record && toPublication(record);
   }
@@ -95,7 +97,7 @@ export default class PublicationResolver {
     const record = await orchestrator<PublicationRecord>(
       user,
       "PUT",
-      `${addressOf(id)}/publication`,
+      `${await addressOf(user, id)}/publication`,
       { data: requirePaper(paper) }
     );
     if (record.status === PublicationStatus.pending) {
@@ -110,7 +112,11 @@ export default class PublicationResolver {
     @Arg("id", () => ID) id: string
   ): Promise<boolean> {
     const user = await requireUserToChange(context);
-    await orchestrator(user, "DELETE", `${addressOf(id)}/publication`);
+    await orchestrator(
+      user,
+      "DELETE",
+      `${await addressOf(user, id)}/publication`
+    );
     return true;
   }
 

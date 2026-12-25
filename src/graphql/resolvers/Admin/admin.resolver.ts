@@ -26,6 +26,7 @@ const PEOPLE_AT_ONCE = 50;
 interface LimitsRecord {
   max_accounts: number;
   max_scenarios: number;
+  max_algorithms: number | null;
   max_saved_runs: number;
   max_runs_at_once: number;
   max_runs_per_day_overall: number;
@@ -56,6 +57,7 @@ interface GrantRecord {
   id: number;
   email: string;
   max_scenarios: number | null;
+  max_algorithms: number | null;
   max_saved_runs: number | null;
   max_runs_at_once: number | null;
 }
@@ -90,6 +92,7 @@ export default class AdminResolver {
     const values: LimitsRecord = {
       max_accounts: limits.maxAccounts,
       max_scenarios: limits.maxScenarios,
+      max_algorithms: limits.maxAlgorithms ?? null,
       max_saved_runs: limits.maxSavedRuns,
       max_runs_at_once: limits.maxRunsAtOnce,
       max_runs_per_day_overall: limits.maxRunsPerDayOverall,
@@ -179,6 +182,7 @@ export default class AdminResolver {
     const data = {
       email: grant.email,
       max_scenarios: grant.maxScenarios ?? null,
+      max_algorithms: grant.maxAlgorithms ?? null,
       max_saved_runs: grant.maxSavedRuns ?? null,
       max_runs_at_once: grant.maxRunsAtOnce ?? null,
     };
@@ -204,6 +208,7 @@ const toLimits = (record: LimitsRecord, startingCredits: number): Limits => ({
   startingCredits,
   maxAccounts: record.max_accounts,
   maxScenarios: record.max_scenarios,
+  maxAlgorithms: record.max_algorithms,
   maxSavedRuns: record.max_saved_runs,
   maxRunsAtOnce: record.max_runs_at_once,
   maxRunsPerDayOverall: record.max_runs_per_day_overall,
@@ -221,6 +226,7 @@ const toGrant = (record: GrantRecord): Grant => ({
   id: record.id,
   email: record.email,
   maxScenarios: record.max_scenarios,
+  maxAlgorithms: record.max_algorithms,
   maxSavedRuns: record.max_saved_runs,
   maxRunsAtOnce: record.max_runs_at_once,
 });

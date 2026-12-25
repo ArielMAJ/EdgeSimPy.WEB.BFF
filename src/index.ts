@@ -11,6 +11,7 @@ import {
   protect,
   refuseStrangeText,
 } from "./services/protection/middlewares";
+import { sendPreview } from "./services/previews/previews.service";
 import { checkServices } from "./services/readiness";
 import { localStorage } from "./services/storage";
 
@@ -29,6 +30,8 @@ const start = async (port: number): Promise<void> => {
     const ready = Object.values(services).every(Boolean);
     res.status(ready ? 200 : 503).json({ ready, services });
   });
+  // The site sends here only the chats that show what a link is about
+  app.get("/preview/:kind/:id", limitAddress, sendPreview);
   app.use(allowOnlyTheApp);
   if (localStorage) app.use("/storage", localStorage.router());
 

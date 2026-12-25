@@ -37,7 +37,10 @@ export class Algorithm extends Shared {
   @Field()
   description!: string;
 
-  @Field({ description: "It came with the system, so nobody changes it" })
+  @Field({
+    description:
+      "It comes with the system. It is of nobody, and admins change it",
+  })
   isExample!: boolean;
 
   @Field(() => Int)
@@ -203,16 +206,6 @@ export class VersionInput {
   basedOnVersion!: number;
 }
 
-export interface ExampleRecord {
-  /** Missing in earlier versions of the simulator */
-  paper?: Paper;
-  id: string;
-  name: string;
-  description: string;
-  version: number;
-  code: string;
-}
-
 export interface PublicationRecord {
   uuid: string;
   status: PublicationStatus;
@@ -233,6 +226,9 @@ export interface AlgorithmRecord extends SharedRecord {
   /** Missing in earlier versions of the Logger */
   paper?: Paper | null;
   waiting?: boolean;
+  /** Of one that comes with the system, its name in the simulator */
+  standard?: string | null;
+  standard_version?: number | null;
   uuid: string;
   name: string;
   description: string;

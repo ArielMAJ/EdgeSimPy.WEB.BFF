@@ -1,7 +1,6 @@
 import "reflect-metadata";
 
 jest.mock("../../src/services/simulation/orchestrator.service");
-jest.mock("../../src/services/simulation/examples.service");
 import config from "../../src/config";
 import {
   readPreview,

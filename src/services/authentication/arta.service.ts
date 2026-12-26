@@ -7,6 +7,7 @@ import type ArtaAnswer from "../../graphql/resolvers/Auth/types/objects/ArtaAnsw
 import type LoginOptions from "../../graphql/resolvers/Auth/types/objects/LoginOptions";
 import type { ConnectedLogins } from "../../graphql/resolvers/Auth/types/objects/LoginOptions";
 import type TokenResponse from "../../graphql/resolvers/Auth/types/objects/TokenResponse";
+import { explainRefusal } from "./refusals";
 import { requireRoomFor } from "./session.service";
 import { isOnFor } from "../features/features.service";
 import { sso } from "./sso";
@@ -30,6 +31,7 @@ export async function getLoginOptions(): Promise<LoginOptions> {
       arta: placeOf(data.arta),
       google: placeOf(data.google),
       apple: placeOf(data.apple),
+      registration: data.registration,
     }),
     (error) => {
       // The page of the login opens anyway, and says what is wrong when it is used
@@ -137,6 +139,7 @@ const statusOf = (error: any) => error?.response?.status ?? error?.code;
 /** Never with the original error, which has the code, the ticket or the password */
 function explain(error: any): never {
   if (error instanceof ApolloError) throw error;
+  explainRefusal(error);
   const status = statusOf(error);
   const type = error?.response?.data?.detail?.[0]?.type;
   if (type === "connected") {

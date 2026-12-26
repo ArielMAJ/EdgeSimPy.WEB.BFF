@@ -58,6 +58,17 @@ describe("the types of login", () => {
   });
 });
 
+test("says what stops new accounts", async () => {
+  const query = "{ loginOptions { registration } }";
+  for (const registration of ["list", "nobody", "full", undefined]) {
+    forgetLoginOptions();
+    answer({ [METHODS]: { methods: ["password"], registration } });
+    expect((await get("nobody", query)).loginOptions).toEqual({
+      registration: registration ?? null,
+    });
+  }
+});
+
 describe("logging in with ARTA", () => {
   test("goes straight in when both are connected", async () => {
     answer({ [OPENED]: ana });
@@ -117,6 +128,9 @@ describe("logging in with ARTA", () => {
       [refusal(400, [{ msg: "secret" }]), "BAD_USER_INPUT"],
       [refusal(422, [{ msg: "secret" }]), "BAD_USER_INPUT"],
       [refusal(403, [{ type: "method" }]), "BAD_USER_INPUT"],
+      [refusal(403, [{ type: "not_allowed" }]), "NOT_INVITED"],
+      [refusal(403, [{ type: "too_many_people" }]), "TOO_MANY_PEOPLE"],
+      [refusal(403, [{ type: "constructor" }]), "BAD_USER_INPUT"],
       [refusal(409, [{ type: "connected" }]), "BAD_USER_INPUT"],
       [refusal(400, [{ type: "no_email", msg: "secret" }]), "BAD_USER_INPUT"],
       [refusal(500, "secret"), "SSO_UNAVAILABLE"],

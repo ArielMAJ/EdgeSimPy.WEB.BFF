@@ -2,7 +2,7 @@
 
 A lightweight GraphQL Backend-For-Frontend (BFF) for the EdgeSimPy web platform, built with Express, Apollo Server, and TypeScript.
 
-It checks who is logged in with ARTA.SSO, then asks the orchestrator for what belongs to that account.
+It checks who is logged in with ARTA.SSO, then asks the orchestrator for what belongs to that account. The rules of who can have an account and who can log in are chosen in ARTA.Backoffice, for the app `edgesimpy`: `refusals.ts` explains them to the person.
 
 Scenario files and results don't pass through GraphQL. The BFF hands out **links that expire**, and the app and the simulator use them to reach the storage directly:
 

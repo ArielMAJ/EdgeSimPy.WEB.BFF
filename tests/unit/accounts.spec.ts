@@ -53,6 +53,18 @@ describe("logging in", () => {
     expect(routes()).toEqual([TOKEN]);
   });
 
+  test("says which rule of the SSO stops who gave the right password", async () => {
+    answer({ [TOKEN]: refusal(403, [{ type: "not_allowed" }]) });
+    expect((await send("nobody", LOGIN, ana)).error).toMatchObject({
+      code: "NOT_INVITED",
+      message: expect.stringContaining("ada@example.com"),
+    });
+    answer({ [TOKEN]: refusal(403, [{ type: "too_many_people" }]) });
+    expect((await send("nobody", LOGIN, ana)).error?.code).toBe(
+      "TOO_MANY_PEOPLE"
+    );
+  });
+
   test("says when it isn't the fault of the person", async () => {
     answer({ [TOKEN]: refusal(503) });
     expect((await send("nobody", LOGIN, ana)).error?.code).toBe(
@@ -116,6 +128,19 @@ describe("creating an account", () => {
       expect(error?.code).toBe("BAD_USER_INPUT");
     }
     expect(routes()).toEqual([]);
+  });
+
+  test("says which rule of the SSO stops it", async () => {
+    const cases = {
+      registration_closed: "REGISTRATION_CLOSED",
+      not_invited: "NOT_INVITED",
+      not_allowed: "NOT_INVITED",
+      accounts_full: "ACCOUNTS_FULL",
+    };
+    for (const [type, code] of Object.entries(cases)) {
+      answer({ [ROOM]: { full: false }, [CREATED]: refusal(403, [{ type }]) });
+      expect((await send("nobody", REGISTER, bia)).error?.code).toBe(code);
+    }
   });
 
   test("shows why the SSO refused it, but not its other errors", async () => {

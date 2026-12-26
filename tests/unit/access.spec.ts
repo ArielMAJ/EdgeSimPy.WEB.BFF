@@ -25,6 +25,7 @@ const FOR_ANYONE = [
   "registerRequest",
   "requestPasswordReset",
   "resetPassword",
+  "sendConnectCode",
   "systemOwner",
 ];
 const FOR_ADMINS = [

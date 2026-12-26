@@ -5,6 +5,7 @@ import {
   getConnectedLogins,
   getLoginOptions,
   openWithArta,
+  sendConnectCode,
 } from "../../../services/authentication/arta.service";
 import { languageOf } from "../../../services/authentication/languages";
 import {
@@ -57,17 +58,35 @@ export default class ArtaResolver {
 
   @Mutation(() => TokenResponse, {
     description:
-      "Connects that account to the one here, with the password of the one here",
+      "Connects that account to the one here, with one proof that both are of the same person",
   })
   async connectArta(
     @Ctx() { req }: RequestContext,
     @Arg("ticket", () => String) ticket: string,
-    @Arg("password", () => String) password: string
+    @Arg("password", () => String, { nullable: true }) password?: string,
+    @Arg("emailCode", () => String, { nullable: true }) emailCode?: string,
+    @Arg("input", () => ArtaInput, {
+      nullable: true,
+      description: "A login that already opens the account here",
+    })
+    input?: ArtaInput
   ): Promise<TokenResponse> {
     await consume("loginAddress", addressOf(req));
-    const login = await connectArta(ticket, password);
+    const login = await connectArta(ticket, { password, emailCode, input });
     await identify(`Bearer ${login.accessToken}`, languageOf(req));
     return login;
+  }
+
+  @Mutation(() => Boolean, {
+    description: "Sends a code to the email of the account that is already here",
+  })
+  async sendConnectCode(
+    @Ctx() { req }: RequestContext,
+    @Arg("ticket", () => String) ticket: string
+  ): Promise<boolean> {
+    await consume("loginAddress", addressOf(req));
+    await sendConnectCode(ticket);
+    return true;
   }
 
   @Mutation(() => Boolean, {

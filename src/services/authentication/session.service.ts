@@ -9,7 +9,7 @@ import CurrentUserResponse from "../../graphql/resolvers/Auth/types/objects/Curr
 import { isOnFor } from "../features/features.service";
 import { consume } from "../protection/rate-limits";
 import { orchestrator } from "../simulation/orchestrator.service";
-import { howToGetMore } from "./owner";
+import { accountsFull } from "./refusals";
 import { languageOf } from "./languages";
 import { sso } from "./sso";
 import { getCurrentUser } from "./user.service";
@@ -171,9 +171,3 @@ export async function areAccountsFull(email = ""): Promise<boolean> {
   );
   return full;
 }
-
-const accountsFull = () =>
-  new ApolloError(
-    `All the accounts of this system are taken. ${howToGetMore("one")}`,
-    "ACCOUNTS_FULL",
-  );

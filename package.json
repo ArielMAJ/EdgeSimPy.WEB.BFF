@@ -1,6 +1,6 @@
 {
   "name": "edge-sim-py.web.bff",
-  "version": "0.18.0",
+  "version": "0.19.0",
   "license": "ISC",
   "description": "EdgeSimPy.WEB.BFF: EdgeSimPy's web system's backend-for-frontend.",
   "main": "src/app.ts",

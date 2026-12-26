@@ -2,7 +2,8 @@ import { answer, asked, get, refusal, routes, send } from "./helpers/app";
 import { forgetLoginOptions } from "../../src/services/authentication/arta.service";
 
 const OPTIONS = `{ loginOptions { password arta { authorizeUrl clientId }
-  google { authorizeUrl clientId } apple { authorizeUrl clientId } } }`;
+  google { authorizeUrl clientId } apple { authorizeUrl clientId }
+  github { authorizeUrl clientId } } }`;
 const OPEN = `mutation ($code: String!) {
   openWithArta(input: { code: $code, verifier: "v", redirectUri: "https://app.test/login/arta" }) {
     login { accessToken expiresAt } ticket email } }`;
@@ -30,6 +31,7 @@ describe("the types of login", () => {
         methods: ["password", "arta", "google"],
         arta: { authorize_url: "https://site.test/oauth/authorize", client_id: "us" },
         google: { authorize_url: "https://site.test/external/google", client_id: "us" },
+        github: { authorize_url: "https://site.test/external/github", client_id: "us" },
       },
     });
     const { loginOptions } = await get("nobody", OPTIONS);
@@ -38,6 +40,7 @@ describe("the types of login", () => {
       arta: { authorizeUrl: "https://site.test/oauth/authorize", clientId: "us" },
       google: { authorizeUrl: "https://site.test/external/google", clientId: "us" },
       apple: null,
+      github: { authorizeUrl: "https://site.test/external/github", clientId: "us" },
     });
     await get("nobody", OPTIONS);
     expect(routes()).toEqual([METHODS]);
@@ -53,6 +56,7 @@ describe("the types of login", () => {
         arta: null,
         google: null,
         apple: null,
+        github: null,
       });
     }
   });
@@ -154,7 +158,7 @@ describe("the ARTA account of who is logged in", () => {
 
   test("is only shown and disconnected by them", async () => {
     answer({
-      "sso GET /auth/external": { providers: ["arta", "google", "github"], has_password: true },
+      "sso GET /auth/external": { providers: ["arta", "google", "facebook"], has_password: true },
       [GONE]: "",
     });
     const { connectedLogins } = await get("ana", CONNECTED);

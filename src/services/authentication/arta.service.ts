@@ -12,9 +12,9 @@ import { requireRoomFor } from "./session.service";
 import { isOnFor } from "../features/features.service";
 import { sso } from "./sso";
 
-/** Logging in with ARTA, Google or Apple, and connecting them to the account here. */
+/** Logging in with ARTA, Google, Apple or GitHub, and connecting them to the account here. */
 
-const PROVIDERS = ["arta", "google", "apple"];
+const PROVIDERS = ["arta", "google", "apple", "github"];
 
 const REMEMBER_FOR_MS = 60 * 1000;
 let options: { until: number; value: LoginOptions } | null = null;
@@ -31,6 +31,7 @@ export async function getLoginOptions(): Promise<LoginOptions> {
       arta: placeOf(data.arta),
       google: placeOf(data.google),
       apple: placeOf(data.apple),
+      github: placeOf(data.github),
       registration: data.registration,
     }),
     (error) => {

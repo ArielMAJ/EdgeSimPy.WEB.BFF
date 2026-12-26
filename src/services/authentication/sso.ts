@@ -2,6 +2,11 @@ import { ApolloError } from "../../errors";
 import type { AxiosRequestConfig, AxiosResponse } from "axios";
 import config from "../../config";
 import AxiosInstance from "../../utils/axios-instance";
+import { visitorHeaders } from "./visitors";
+
+/** What the SSO tells the owner about. Nothing else needs to know who is asking. */
+const CREATES_OR_CONNECTS =
+  /^\/(user\/register|auth\/external\/(open|create|connect))$/;
 
 /** A request to the SSO, also when Vercel's protection is in front of it. */
 export function sso(
@@ -14,6 +19,7 @@ export function sso(
     method,
     url: `${config.ARTA_SSO_URL}${path}`,
     headers: {
+      ...(CREATES_OR_CONNECTS.test(path) && visitorHeaders()),
       ...headers,
       ...(config.ARTA_SSO_API_KEY && { "API-KEY": config.ARTA_SSO_API_KEY }),
       ...(config.ARTA_SSO_BYPASS_SECRET && {

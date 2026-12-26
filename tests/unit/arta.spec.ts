@@ -16,6 +16,7 @@ const METHODS = "sso GET /auth/methods";
 const OPENED = "sso POST /auth/external/open";
 const CREATED = "sso POST /auth/external/create";
 const DONE = "sso POST /auth/external/connect";
+const CODE = "sso POST /auth/external/code";
 const GONE = "sso POST /auth/external/disconnect";
 const ROOM = "orchestrator GET /accounts";
 const ana = { access_token: "ana", expires_at: "2026-12-26T18:00:00Z" };
@@ -121,6 +122,55 @@ describe("logging in with ARTA", () => {
       password: "right",
     });
     expect(connectArta.accessToken).toBe("ana");
+  });
+
+  test("takes the other ways to show that the account is theirs", async () => {
+    const missing = { missing: "password", ticket: "t", email: "ana@example.com" };
+    const ways = async () =>
+      (await get("nobody", OPEN.replace("ticket email", "ways"), code)).openWithArta
+        .ways;
+    answer({ [OPENED]: missing });
+    expect(await ways()).toEqual(["password"]);
+    answer({ [OPENED]: { ...missing, ways: ["google", "github", "email"] }, [DONE]: ana });
+    expect(await ways()).toEqual(["google", "email"]);
+
+    const withCode = `mutation { connectArta(ticket: "t", emailCode: "048213") { accessToken } }`;
+    await get("nobody", withCode);
+    const withLogin = `mutation { connectArta(ticket: "t", input: {
+      code: "c", verifier: "v", redirectUri: "https://app.test/login/arta" }) { accessToken } }`;
+    await get("nobody", withLogin);
+    const sent = asked().filter(({ route }) => route === DONE);
+    expect(sent.map(({ data }) => data)).toEqual([
+      { ticket: "t", email_code: "048213" },
+      {
+        ticket: "t",
+        login: {
+          code: "c",
+          code_verifier: "v",
+          redirect_uri: "https://app.test/login/arta",
+        },
+      },
+    ]);
+
+    for (const [problem, message] of [
+      [refusal(401), "This code is wrong."],
+      [refusal(400, [{ type: "code_over" }]), "This code expired. Ask for another one."],
+    ] as const) {
+      answer({ [DONE]: problem });
+      expect((await send("nobody", withCode)).error?.message).toBe(message);
+    }
+    answer({ [DONE]: refusal(403, [{ type: "another_account" }]) });
+    const other = await send("nobody", withLogin);
+    expect(other.error?.message).toContain("doesn't open the one");
+  });
+
+  test("sends the code by email", async () => {
+    const query = `mutation { sendConnectCode(ticket: "t") }`;
+    answer({ [CODE]: "" });
+    expect((await get("nobody", query)).sendConnectCode).toBe(true);
+    expect(asked()[0].data).toEqual({ ticket: "t" });
+    answer({ [CODE]: refusal(429) });
+    expect((await send("nobody", query)).error?.code).toBe("TOO_MANY_REQUESTS");
   });
 
   test("says what went wrong, without what only the SSO should know", async () => {

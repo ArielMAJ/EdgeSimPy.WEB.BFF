@@ -1,7 +1,7 @@
 import { Arg, Ctx, Mutation, Query, Resolver } from "type-graphql";
 import {
   connectArta,
-  disconnectArta,
+  disconnect,
   getConnectedLogins,
   getLoginOptions,
   openWithArta,
@@ -37,7 +37,7 @@ export default class ArtaResolver {
 
   @Mutation(() => ArtaAnswer, {
     description:
-      "Logs in with the ARTA account. With a login, connects it to that account",
+      "Logs in with ARTA, Google or Apple. With a login, connects it to that account",
   })
   async openWithArta(
     @Ctx() context: RequestContext,
@@ -57,7 +57,7 @@ export default class ArtaResolver {
 
   @Mutation(() => TokenResponse, {
     description:
-      "Connects the ARTA account to the one here, with the password of the one here",
+      "Connects that account to the one here, with the password of the one here",
   })
   async connectArta(
     @Ctx() { req }: RequestContext,
@@ -75,7 +75,19 @@ export default class ArtaResolver {
   })
   async disconnectArta(@Ctx() context: RequestContext): Promise<boolean> {
     await requireUserToChange(context);
-    await disconnectArta(context.req.headers.authorization!);
+    await disconnect(context.req.headers.authorization!, "arta");
+    return true;
+  }
+
+  @Mutation(() => Boolean, {
+    description: "ARTA, Google or Apple doesn't open this account anymore",
+  })
+  async disconnectLogin(
+    @Ctx() context: RequestContext,
+    @Arg("provider", () => String) provider: string
+  ): Promise<boolean> {
+    await requireUserToChange(context);
+    await disconnect(context.req.headers.authorization!, provider);
     return true;
   }
 }

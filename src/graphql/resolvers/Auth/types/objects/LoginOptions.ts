@@ -1,7 +1,7 @@
 import { Field, ObjectType } from "type-graphql";
 
 @ObjectType({
-  description: "Where to send the person, to log in with ARTA, Google or Apple",
+  description: "Where to send the person, to log in with ARTA, Google, Apple or GitHub",
 })
 export class ArtaLogin {
   @Field()
@@ -25,6 +25,9 @@ export default class LoginOptions {
   @Field(() => ArtaLogin, { nullable: true })
   apple?: ArtaLogin;
 
+  @Field(() => ArtaLogin, { nullable: true })
+  github?: ArtaLogin;
+
   @Field(() => String, {
     nullable: true,
     description:
@@ -39,7 +42,7 @@ export class ConnectedLogins {
   arta!: boolean;
 
   @Field(() => [String], {
-    description: "Which ones are connected: arta, google and apple",
+    description: "Which ones are connected: arta, google, apple and github",
   })
   providers!: string[];
 

@@ -37,7 +37,7 @@ export default class ArtaResolver {
 
   @Mutation(() => ArtaAnswer, {
     description:
-      "Logs in with ARTA, Google or Apple. With a login, connects it to that account",
+      "Logs in with ARTA, Google, Apple or GitHub. With a login, connects it to that account",
   })
   async openWithArta(
     @Ctx() context: RequestContext,
@@ -80,7 +80,7 @@ export default class ArtaResolver {
   }
 
   @Mutation(() => Boolean, {
-    description: "ARTA, Google or Apple doesn't open this account anymore",
+    description: "ARTA, Google, Apple or GitHub doesn't open this account anymore",
   })
   async disconnectLogin(
     @Ctx() context: RequestContext,

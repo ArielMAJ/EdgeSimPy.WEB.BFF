@@ -9,12 +9,18 @@ import type { ConnectedLogins } from "../../graphql/resolvers/Auth/types/objects
 import type TokenResponse from "../../graphql/resolvers/Auth/types/objects/TokenResponse";
 import { explainRefusal } from "./refusals";
 import { requireRoomFor } from "./session.service";
+import { isOnFor } from "../features/features.service";
 import { sso } from "./sso";
 
-/** Logging in with the ARTA account, and connecting it to the account of this system. */
+/** Logging in with ARTA, Google or Apple, and connecting them to the account here. */
+
+const PROVIDERS = ["arta", "google", "apple"];
 
 const REMEMBER_FOR_MS = 60 * 1000;
 let options: { until: number; value: LoginOptions } | null = null;
+
+const placeOf = (given?: { authorize_url: string; client_id: string }) =>
+  given && { authorizeUrl: given.authorize_url, clientId: given.client_id };
 
 /** An admin changes them in the panel of the SSO. An older one only has passwords. */
 export async function getLoginOptions(): Promise<LoginOptions> {
@@ -22,10 +28,9 @@ export async function getLoginOptions(): Promise<LoginOptions> {
   const value = await sso("GET", "/auth/methods").then(
     ({ data }) => ({
       password: data.methods?.includes("password") ?? true,
-      arta: data.arta && {
-        authorizeUrl: data.arta.authorize_url,
-        clientId: data.arta.client_id,
-      },
+      arta: placeOf(data.arta),
+      google: placeOf(data.google),
+      apple: placeOf(data.apple),
       registration: data.registration,
     }),
     (error) => {
@@ -64,7 +69,11 @@ export async function openWithArta(
   if (opened.missing === "account") {
     // Before the SSO creates it, as with a password
     await requireRoomFor(opened.email!);
-    return { login: loginOf(await ask("create", { ticket: opened.ticket! })) };
+    const created = await ask("create", {
+      ticket: opened.ticket!,
+      send_email: await isOnFor(opened.email!, "emails"),
+    });
+    return { login: loginOf(created) };
   }
   return { login: loginOf(opened) };
 }
@@ -84,13 +93,20 @@ export async function getConnectedLogins(
   }).catch(explain);
   return {
     arta: data.providers.includes("arta"),
+    providers: data.providers.filter((name: string) => PROVIDERS.includes(name)),
     hasPassword: data.has_password,
   };
 }
 
-export async function disconnectArta(authorization: string): Promise<void> {
+export async function disconnect(
+  authorization: string,
+  provider: string,
+): Promise<void> {
+  if (!PROVIDERS.includes(provider)) {
+    throw new UserInputError("There is no such type of login.");
+  }
   await sso("POST", "/auth/external/disconnect", {
-    data: { provider: "arta" },
+    data: { provider },
     headers: { Authorization: authorization },
   }).catch(explain);
 }
@@ -103,7 +119,7 @@ const loginOf = ({ access_token, expires_at }: Opened): TokenResponse => ({
 
 async function ask(
   what: "open" | "create" | "connect",
-  data: Record<string, string>,
+  data: Record<string, string | boolean>,
   authorization?: string,
 ): Promise<Opened> {
   const answer = await sso("POST", `/auth/external/${what}`, {
@@ -128,7 +144,12 @@ function explain(error: any): never {
   const type = error?.response?.data?.detail?.[0]?.type;
   if (type === "connected") {
     throw new UserInputError(
-      "This ARTA account is already connected to another account here.",
+      "This account is already connected to another account here.",
+    );
+  }
+  if (type === "no_email") {
+    throw new UserInputError(
+      "Your account there doesn't share an email. Use another way to log in.",
     );
   }
   if (type === "only_login") {
@@ -145,7 +166,7 @@ function explain(error: any): never {
     );
   }
   if (status === 403) {
-    throw new UserInputError("The login with ARTA is turned off.");
+    throw new UserInputError("This type of login is turned off.");
   }
   console.error("[Arta] Failed:", status);
   throw new ApolloError(

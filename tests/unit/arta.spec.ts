@@ -135,7 +135,7 @@ describe("logging in with ARTA", () => {
         .ways;
     answer({ [OPENED]: missing });
     expect(await ways()).toEqual(["password"]);
-    answer({ [OPENED]: { ...missing, ways: ["google", "github", "email"] }, [DONE]: ana });
+    answer({ [OPENED]: { ...missing, ways: ["google", "gitlab", "email"] }, [DONE]: ana });
     expect(await ways()).toEqual(["google", "email"]);
 
     const withCode = `mutation { connectArta(ticket: "t", emailCode: "048213") { accessToken } }`;

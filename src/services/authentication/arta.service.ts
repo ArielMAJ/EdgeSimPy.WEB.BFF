@@ -51,21 +51,34 @@ interface Opened {
   access_token?: string;
   expires_at?: string;
   missing?: "account" | "password";
+  ways?: string[];
   ticket?: string;
   email?: string;
 }
 
+/** What came back from ARTA, Google or Apple */
+interface Came {
+  code: string;
+  verifier: string;
+  redirectUri: string;
+}
+const loginIn = ({ code, verifier, redirectUri }: Came) => ({
+  code,
+  code_verifier: verifier,
+  redirect_uri: redirectUri,
+});
+
 export async function openWithArta(
-  given: { code: string; verifier: string; redirectUri: string },
+  given: Came,
   authorization?: string,
 ): Promise<ArtaAnswer> {
-  const opened = await ask("open", {
-    code: given.code,
-    code_verifier: given.verifier,
-    redirect_uri: given.redirectUri,
-  }, authorization);
+  const opened = await ask("open", loginIn(given), authorization);
   if (opened.missing === "password") {
-    return { ticket: opened.ticket, email: opened.email };
+    return {
+      ticket: opened.ticket,
+      email: opened.email,
+      ways: await waysOf(opened),
+    };
   }
   if (opened.missing === "account") {
     // Before the SSO creates it, as with a password
@@ -79,11 +92,39 @@ export async function openWithArta(
   return { login: loginOf(opened) };
 }
 
+/** An older SSO only has the password */
+async function waysOf({ ways, email }: Opened): Promise<string[]> {
+  const known = (ways ?? ["password"]).filter((way) =>
+    [...PROVIDERS, "password", "email"].includes(way),
+  );
+  if (!known.includes("email") || (await isOnFor(email!, "emails"))) return known;
+  return known.filter((way) => way !== "email");
+}
+
+/** Only one of them. The SSO refuses more, or none */
+export interface Proof {
+  password?: string;
+  emailCode?: string;
+  input?: Came;
+}
+
 export async function connectArta(
   ticket: string,
-  password: string,
+  { password, emailCode, input }: Proof,
 ): Promise<TokenResponse> {
-  return loginOf(await ask("connect", { ticket, password }));
+  return loginOf(
+    await ask("connect", {
+      ticket,
+      ...(password !== undefined && { password }),
+      ...(emailCode !== undefined && { email_code: emailCode }),
+      ...(input && { login: loginIn(input) }),
+    }),
+  );
+}
+
+/** To the email of the account that is already here */
+export async function sendConnectCode(ticket: string): Promise<void> {
+  await sso("POST", "/auth/external/code", { data: { ticket } }).catch(explain);
 }
 
 export async function getConnectedLogins(
@@ -120,7 +161,7 @@ const loginOf = ({ access_token, expires_at }: Opened): TokenResponse => ({
 
 async function ask(
   what: "open" | "create" | "connect",
-  data: Record<string, string | boolean>,
+  data: Record<string, string | boolean | Record<string, string>>,
   authorization?: string,
 ): Promise<Opened> {
   const answer = await sso("POST", `/auth/external/${what}`, {
@@ -128,7 +169,11 @@ async function ask(
     headers: authorization ? { Authorization: authorization } : {},
   }).catch((error) => {
     if (what === "connect" && statusOf(error) === 401) {
-      throw new AuthenticationError("This password is wrong.");
+      throw new AuthenticationError(
+        data.email_code === undefined
+          ? "This password is wrong."
+          : "This code is wrong.",
+      );
     }
     return explain(error);
   });
@@ -147,6 +192,14 @@ function explain(error: any): never {
     throw new UserInputError(
       "This account is already connected to another account here.",
     );
+  }
+  if (type === "another_account") {
+    throw new UserInputError(
+      "That account doesn't open the one that is already here.",
+    );
+  }
+  if (type === "code_over") {
+    throw new UserInputError("This code expired. Ask for another one.");
   }
   if (type === "no_email") {
     throw new UserInputError(

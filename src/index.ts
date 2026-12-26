@@ -2,6 +2,7 @@ import { expressMiddleware } from "@as-integrations/express4";
 import express from "express";
 import config from "./config";
 import apolloServer from "./graphql";
+import { rememberVisitor } from "./services/authentication/visitors";
 import {
   acceptOnlyQueries,
   allowOnlyTheApp,
@@ -45,6 +46,7 @@ const start = async (port: number): Promise<void> => {
     express.json({ limit: "450kb" }),
     acceptOnlyQueries,
     refuseStrangeText,
+    rememberVisitor,
     expressMiddleware(apolloServerInstance, {
       context: async ({ req }) => ({ req }),
     })

@@ -1,6 +1,6 @@
 import { Field, InputType } from "type-graphql";
 
-@InputType({ description: "What came back from ARTA, Google or Apple" })
+@InputType({ description: "What came back from ARTA, Google, Apple or GitHub" })
 export default class ArtaInput {
   @Field()
   code!: string;

@@ -137,6 +137,13 @@ export default joi
       .allow("")
       .default("")
       .description("Address of the app, for the links in the emails"),
+    MCP_URL: joi
+      .string()
+      .uri()
+      .empty("")
+      .description(
+        "Address where assistants find /mcp. By default the one of the app, which sends it here"
+      ),
     DONATION_URL: joi
       .string()
       .uri({ scheme: "https" })

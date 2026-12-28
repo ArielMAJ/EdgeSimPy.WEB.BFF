@@ -7,5 +7,7 @@ Object.assign(process.env, {
   OWNER_CONTACT: "Ada",
   OWNER_EMAIL: "ada@example.com",
   REDIS_URL: "",
+  APP_URL: "https://app.test",
+  MCP_URL: "",
   LIMITS_MULTIPLIER: "100",
 });

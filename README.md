@@ -113,6 +113,7 @@ All scripts are defined in `package.json`. Here are the most important ones:
 | **src/config/**                    | Configuration modules |
 | **src/graphql/resolvers/**         | GraphQL resolvers, organized by domain and operation type (mutation/query) |
 | **src/graphql/resolvers/*/types/** | GraphQL object and input type definitions |
+| **src/mcp/**                       | Tools for assistants such as Claude (MCP), and how they connect. See [docs/architecture.md](docs/architecture.md) |
 | **src/utils/**                     | Utility functions and helpers |
 | .env.example                       | Sample environment variable file |
 | **build/**                         | Compiled output files |

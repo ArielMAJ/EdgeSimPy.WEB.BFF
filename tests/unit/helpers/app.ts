@@ -29,7 +29,7 @@ const account = (id: number, name: string, more = {}) => ({
   is_email_confirmed: true,
   ...more,
 });
-const ACCOUNTS: Record<string, object> = {
+export const ACCOUNTS: Record<string, object> = {
   "Bearer ana": account(7, "Ana"),
   "Bearer admin": account(1, "Root", { user_type_data: { title: "admin" } }),
   "Bearer unconfirmed": account(8, "Leo", { is_email_confirmed: false }),
@@ -48,9 +48,13 @@ const ALWAYS: Record<string, Answer> = {
     if (!found) throw refusal(401);
     return found;
   },
+  "sso GET /connections/who": refusal(401),
   "orchestrator POST /accounts/me": {},
   "flags POST /ofrep/v1/evaluate/flags": {
-    flags: [{ key: "emails", value: true, reason: "STATIC" }],
+    flags: [
+      { key: "emails", value: true, reason: "STATIC" },
+      { key: "mcp", value: true, reason: "STATIC" },
+    ],
   },
 };
 

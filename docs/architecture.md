@@ -29,6 +29,7 @@ flowchart TD
     request(["Request"]) --> protection["protection<br/><i>address, origin, size, rate limits</i>"]
     protection --> graphql["graphql<br/><i>Apollo, with limits of tokens, fields and operations</i>"]
     protection --> previews["previews<br/><i>page of a link, for chats</i>"]
+    protection --> mcp["mcp<br/><i>tools for assistants, and their login</i>"]
     protection --> ready["readiness<br/><i>does everything answer?</i>"]
     graphql --> resolvers["resolvers<br/><i>Auth, Scenario, Algorithm, Run, Sharing, Usage, Admin</i>"]
     resolvers --> authentication["authentication<br/><i>who is asking</i>"]
@@ -38,6 +39,9 @@ flowchart TD
     resolvers --> notificationsService["notifications"]
     resolvers --> papersService["papers"]
     previews --> simulation
+    mcp --> resolvers
+    mcp --> authentication
+    mcp --> storageService
     authentication --> sso["ARTA.SSO"]
     simulation --> orch["Orch"]
     storageService --> storage[("Vercel Blob<br/>or a folder")]
@@ -72,7 +76,48 @@ sequenceDiagram
 - The app says its language in `Accept-Language`. The SSO keeps it, so an email about something shared is in the language of who gets it.
 - When an account is created or connected, the SSO also gets the address, place and device of the person, for the email about new accounts. They aren't kept here.
 
-## 4. From a change to production
+## 4. Assistants (MCP)
+
+Claude and others connect to `/mcp`, and act for a person with the tools of `src/mcp/tools`. They call the same resolvers of
+the app, so the permissions, credits and limits are the same, and there is only one place to change them.
+
+```mermaid
+sequenceDiagram
+    actor Person
+    participant Claude
+    participant BFF
+    participant App
+    participant SSO as ARTA.SSO
+    Claude->>BFF: POST /mcp, without a login
+    BFF-->>Claude: 401, and where to log in
+    Claude->>BFF: /oauth/register, then sends the person to /oauth/authorize
+    BFF->>SSO: this program wants to act for someone
+    BFF-->>Person: the page /connect of the app, with a secret after the "#"
+    Person->>App: yes, only to read or also to change
+    App->>BFF: answerConnection, with the login of the person
+    BFF->>SSO: the person agreed
+    App-->>Person: goes back to Claude, with a code
+    Claude->>BFF: /oauth/token, with the code
+    BFF->>SSO: changes it for the tokens
+    loop each tool
+        Claude->>BFF: POST /mcp, with its token
+        BFF->>SSO: who is it for, now?
+        BFF->>BFF: is it on for this person? the tool, as the person
+        BFF-->>Claude: the answer
+    end
+```
+
+- The connection isn't the login of the app, which goes on. Neither opens what the other does.
+- Nothing is kept here between requests. The SSO has the connections, with only hashes of the tokens.
+- One that only reads doesn't have the other tools. Deleting, sharing and publishing answer first what would happen.
+- What only admins do isn't there, and an admin also changes only what is theirs.
+- On Vercel, a simulation goes on after the tool that started it answers. The ones without room start in the next
+  `wait_for_simulations`.
+- `src/services/scenarios` has the same files of the app that draw the cities, as an assistant has no browser to do it.
+- The address is the one of the app, which sends `/mcp`, `/oauth` and their `/.well-known` here (`MCP_URL`).
+- All of it is behind the feature `mcp`. While nobody has it, these addresses don't exist.
+
+## 5. From a change to production
 
 ```mermaid
 flowchart LR

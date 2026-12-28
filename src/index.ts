@@ -12,6 +12,7 @@ import {
   protect,
   refuseStrangeText,
 } from "./services/protection/middlewares";
+import { assistants } from "./mcp";
 import { sendPreview } from "./services/previews/previews.service";
 import { checkServices } from "./services/readiness";
 import { localStorage } from "./services/storage";
@@ -33,6 +34,8 @@ const start = async (port: number): Promise<void> => {
   });
   // The site sends here only the chats that show what a link is about
   app.get("/preview/:kind/:id", limitAddress, sendPreview);
+  // Only with a login of their own, never the one of a browser
+  app.use(assistants());
   app.use(allowOnlyTheApp);
   if (localStorage) app.use("/storage", localStorage.router());
 

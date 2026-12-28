@@ -1,0 +1,1190 @@
+{
+  "EdgeServer": {
+    "text": "Represents an edge server in the edge simulation framework.",
+    "attributes": {
+      "id": {
+        "type": "int",
+        "text": "Unique identifier for the edge server."
+      },
+      "model_name": {
+        "type": "str",
+        "text": "Model name of the edge server."
+      },
+      "base_station": {
+        "text": "Reference to the base station the edge server is connected to."
+      },
+      "network_switch": {
+        "text": "Reference to the network switch associated with the edge server."
+      },
+      "coordinates": {
+        "type": "list",
+        "text": "Edge server coordinates"
+      },
+      "cpu": {
+        "type": "int",
+        "text": "CPU capacity of the edge server."
+      },
+      "memory": {
+        "type": "int",
+        "text": "Memory capacity of the edge server."
+      },
+      "disk": {
+        "type": "int",
+        "text": "Disk storage capacity of the edge server."
+      },
+      "cpu_demand": {
+        "type": "int",
+        "text": "Current CPU demand on the edge server."
+      },
+      "memory_demand": {
+        "type": "int",
+        "text": "Current memory demand on the edge server."
+      },
+      "disk_demand": {
+        "type": "int",
+        "text": "Current disk storage demand on the edge server."
+      },
+      "available": {
+        "type": "bool",
+        "text": "Indicates whether the edge server is available for hosting services."
+      },
+      "ongoing_migrations": {
+        "type": "int",
+        "text": "Number of active migrations involving this edge server."
+      },
+      "active": {
+        "type": "bool",
+        "text": "Indicates whether the edge server is active."
+      },
+      "power_model": {},
+      "power_model_parameters": {
+        "type": "dict"
+      },
+      "container_registries": {
+        "type": "list[ContainerRegistry]",
+        "text": "List of container registries hosted by the edge server."
+      },
+      "services": {
+        "type": "list[Service]",
+        "text": "List of services hosted on the edge server."
+      },
+      "container_images": {
+        "type": "list[ContainerImage]",
+        "text": "List of container images hosted by the edge server."
+      },
+      "container_layers": {
+        "type": "list[ContainerLayer]",
+        "text": "List of container layers hosted by the edge server."
+      },
+      "waiting_queue": {
+        "type": "list",
+        "text": "Queue of container layers waiting to be downloaded."
+      },
+      "download_queue": {
+        "type": "list",
+        "text": "Queue of container layers currently being downloaded."
+      },
+      "max_concurrent_layer_downloads": {
+        "type": "int",
+        "text": "Maximum number of container layers the edge server can download simultaneously."
+      },
+      "model": {},
+      "unique_id": {
+        "type": "int"
+      },
+      "infrastructure_provider": {
+        "type": "int"
+      },
+      "relationships": {
+        "type": "dict"
+      },
+      "pos": {}
+    },
+    "methods": {
+      "all": {
+        "signature": "() -> list[typing.Self]",
+        "text": "Returns the list of created objects of a given class.",
+        "onClass": true
+      },
+      "collect": {
+        "signature": "() -> 'dict'",
+        "text": "Method that collects a set of metrics for the object."
+      },
+      "count": {
+        "signature": "() -> int",
+        "text": "Returns the number of instances from a given class.",
+        "onClass": true
+      },
+      "export_scenario": {
+        "signature": "(ignore_list: list = ['Simulator', 'Topology', 'NetworkFlow'], save_to_file: bool = False, file_name: str = 'dataset') -> dict",
+        "text": "Exports metadata about the simulation model to a Python dictionary. If the \"save_to_file\" attribute is set to True, the external dataset file generated is saved inside the \"datasets/\" directory by default.",
+        "onClass": true
+      },
+      "find_by": {
+        "signature": "(attribute_name: str, attribute_value: object) -> Self",
+        "text": "Finds objects from a given class based on an user-specified attribute.",
+        "onClass": true
+      },
+      "find_by_id": {
+        "signature": "(obj_id: int) -> Self",
+        "text": "Finds a class object based on its ID attribute.",
+        "onClass": true
+      },
+      "first": {
+        "signature": "() -> Self",
+        "text": "Returns the first object within the list of instances from a given class.",
+        "onClass": true
+      },
+      "get_power_consumption": {
+        "signature": "() -> 'float'",
+        "text": "Gets the edge server's power consumption."
+      },
+      "has_capacity_to_host": {
+        "signature": "(service: 'Service') -> 'bool'",
+        "text": "Checks if the edge server has enough free resources to host a given service."
+      },
+      "last": {
+        "signature": "() -> Self",
+        "text": "Returns the last object within the list of instances from a given class.",
+        "onClass": true
+      },
+      "remove": {
+        "signature": "(obj: object)",
+        "text": "Removes an object from the list of instances of a given class.",
+        "onClass": true
+      },
+      "step": {
+        "signature": "()",
+        "text": "Method that executes the events involving the object at each time step."
+      }
+    }
+  },
+  "Service": {
+    "text": "Represents a service within the edge simulation framework.",
+    "attributes": {
+      "id": {
+        "type": "int",
+        "text": "Unique identifier for the service."
+      },
+      "label": {
+        "type": "str",
+        "text": "Label associated with the service."
+      },
+      "image_digest": {
+        "type": "str",
+        "text": "Digest representing the service's container image."
+      },
+      "cpu_demand": {
+        "type": "int",
+        "text": "CPU resources required by the service."
+      },
+      "memory_demand": {
+        "type": "int",
+        "text": "Memory resources required by the service."
+      },
+      "state": {
+        "type": "int"
+      },
+      "server": {
+        "type": "EdgeServer | None",
+        "text": "The edge server hosting this service."
+      },
+      "application": {
+        "type": "Application | None",
+        "text": "The application to which this service belongs."
+      },
+      "users": {
+        "type": "list[User]",
+        "text": "List of users that access this service."
+      },
+      "being_provisioned": {
+        "type": "bool",
+        "text": "Indicates whether the service is in the process of being provisioned. It is true during a placement/migration and becomes false once the placement/migration is done."
+      },
+      "model": {},
+      "unique_id": {
+        "type": "int"
+      },
+      "required_privacy_level": {
+        "type": "PrivacyLevel",
+        "text": "The privacy level required by the service."
+      },
+      "privacy_requirement": {
+        "type": "int"
+      },
+      "drop": {
+        "type": "bool"
+      },
+      "relationships": {
+        "type": "dict"
+      },
+      "pos": {}
+    },
+    "methods": {
+      "all": {
+        "signature": "() -> list[typing.Self]",
+        "text": "Returns the list of created objects of a given class.",
+        "onClass": true
+      },
+      "collect": {
+        "signature": "() -> 'dict'",
+        "text": "Method that collects a set of metrics for the object."
+      },
+      "count": {
+        "signature": "() -> int",
+        "text": "Returns the number of instances from a given class.",
+        "onClass": true
+      },
+      "export_scenario": {
+        "signature": "(ignore_list: list = ['Simulator', 'Topology', 'NetworkFlow'], save_to_file: bool = False, file_name: str = 'dataset') -> dict",
+        "text": "Exports metadata about the simulation model to a Python dictionary. If the \"save_to_file\" attribute is set to True, the external dataset file generated is saved inside the \"datasets/\" directory by default.",
+        "onClass": true
+      },
+      "find_by": {
+        "signature": "(attribute_name: str, attribute_value: object) -> Self",
+        "text": "Finds objects from a given class based on an user-specified attribute.",
+        "onClass": true
+      },
+      "find_by_id": {
+        "signature": "(obj_id: int) -> Self",
+        "text": "Finds a class object based on its ID attribute.",
+        "onClass": true
+      },
+      "first": {
+        "signature": "() -> Self",
+        "text": "Returns the first object within the list of instances from a given class.",
+        "onClass": true
+      },
+      "last": {
+        "signature": "() -> Self",
+        "text": "Returns the last object within the list of instances from a given class.",
+        "onClass": true
+      },
+      "provision": {
+        "signature": "(target_server: 'EdgeServer')",
+        "text": "Starts the service's provisioning process. This process comprises both placement and migration. In the former, the service is not initially hosted by any server within the infrastructure. In the latter, the service is already being hosted b"
+      },
+      "remove": {
+        "signature": "(obj: object)",
+        "text": "Removes an object from the list of instances of a given class.",
+        "onClass": true
+      },
+      "step": {
+        "signature": "()",
+        "text": "Method that executes the events involving the object at each time step."
+      }
+    }
+  },
+  "User": {
+    "text": "Represents a user in the edge simulation framework.",
+    "attributes": {
+      "id": {
+        "type": "int",
+        "text": "Unique identifier for the user."
+      },
+      "coordinates_trace": {
+        "type": "list"
+      },
+      "coordinates": {
+        "type": "list"
+      },
+      "applications": {
+        "type": "list[Application]",
+        "text": "List of applications accessed by the user."
+      },
+      "base_station": {
+        "text": "Reference to the base station the user is connected to."
+      },
+      "making_requests": {
+        "type": "dict"
+      },
+      "access_patterns": {
+        "type": "dict"
+      },
+      "mobility_model": {},
+      "mobility_model_parameters": {
+        "type": "dict"
+      },
+      "communication_paths": {
+        "type": "dict"
+      },
+      "delays": {
+        "type": "dict"
+      },
+      "delay_slas": {
+        "type": "dict"
+      },
+      "model": {},
+      "unique_id": {
+        "type": "int"
+      },
+      "providers_trust": {
+        "type": "dict"
+      },
+      "relationships": {
+        "type": "dict"
+      },
+      "pos": {}
+    },
+    "methods": {
+      "all": {
+        "signature": "() -> list[typing.Self]",
+        "text": "Returns the list of created objects of a given class.",
+        "onClass": true
+      },
+      "collect": {
+        "signature": "() -> 'dict'",
+        "text": "Method that collects a set of metrics for the object."
+      },
+      "count": {
+        "signature": "() -> int",
+        "text": "Returns the number of instances from a given class.",
+        "onClass": true
+      },
+      "export_scenario": {
+        "signature": "(ignore_list: list = ['Simulator', 'Topology', 'NetworkFlow'], save_to_file: bool = False, file_name: str = 'dataset') -> dict",
+        "text": "Exports metadata about the simulation model to a Python dictionary. If the \"save_to_file\" attribute is set to True, the external dataset file generated is saved inside the \"datasets/\" directory by default.",
+        "onClass": true
+      },
+      "find_by": {
+        "signature": "(attribute_name: str, attribute_value: object) -> Self",
+        "text": "Finds objects from a given class based on an user-specified attribute.",
+        "onClass": true
+      },
+      "find_by_id": {
+        "signature": "(obj_id: int) -> Self",
+        "text": "Finds a class object based on its ID attribute.",
+        "onClass": true
+      },
+      "first": {
+        "signature": "() -> Self",
+        "text": "Returns the first object within the list of instances from a given class.",
+        "onClass": true
+      },
+      "last": {
+        "signature": "() -> Self",
+        "text": "Returns the last object within the list of instances from a given class.",
+        "onClass": true
+      },
+      "remove": {
+        "signature": "(obj: object)",
+        "text": "Removes an object from the list of instances of a given class.",
+        "onClass": true
+      },
+      "set_communication_path": {
+        "signature": "(app: 'object', communication_path: 'list' = []) -> 'list'",
+        "text": "Updates the set of links used during the communication of user and its application."
+      },
+      "step": {
+        "signature": "()",
+        "text": "Method that executes the events involving the object at each time step."
+      }
+    }
+  },
+  "Application": {
+    "text": "Represents an application in the edge simulation framework.",
+    "attributes": {
+      "id": {
+        "type": "int"
+      },
+      "label": {
+        "type": "str",
+        "text": "Application label."
+      },
+      "services": {
+        "type": "list[Service]",
+        "text": "List of services that compose the application."
+      },
+      "users": {
+        "type": "list[User]",
+        "text": "List of users that access the application."
+      },
+      "model": {},
+      "unique_id": {
+        "type": "int"
+      },
+      "required_privacy_level": {
+        "type": "PrivacyLevel",
+        "text": "The privacy level required by the service."
+      },
+      "relationships": {
+        "type": "dict"
+      },
+      "pos": {}
+    },
+    "methods": {
+      "all": {
+        "signature": "() -> list[typing.Self]",
+        "text": "Returns the list of created objects of a given class.",
+        "onClass": true
+      },
+      "collect": {
+        "signature": "() -> 'dict'",
+        "text": "Method that collects a set of metrics for the object."
+      },
+      "connect_to_service": {
+        "signature": "(service: 'Service') -> 'Application'",
+        "text": "Creates a relationship between the application and a given Service object."
+      },
+      "count": {
+        "signature": "() -> int",
+        "text": "Returns the number of instances from a given class.",
+        "onClass": true
+      },
+      "export_scenario": {
+        "signature": "(ignore_list: list = ['Simulator', 'Topology', 'NetworkFlow'], save_to_file: bool = False, file_name: str = 'dataset') -> dict",
+        "text": "Exports metadata about the simulation model to a Python dictionary. If the \"save_to_file\" attribute is set to True, the external dataset file generated is saved inside the \"datasets/\" directory by default.",
+        "onClass": true
+      },
+      "find_by": {
+        "signature": "(attribute_name: str, attribute_value: object) -> Self",
+        "text": "Finds objects from a given class based on an user-specified attribute.",
+        "onClass": true
+      },
+      "find_by_id": {
+        "signature": "(obj_id: int) -> Self",
+        "text": "Finds a class object based on its ID attribute.",
+        "onClass": true
+      },
+      "first": {
+        "signature": "() -> Self",
+        "text": "Returns the first object within the list of instances from a given class.",
+        "onClass": true
+      },
+      "last": {
+        "signature": "() -> Self",
+        "text": "Returns the last object within the list of instances from a given class.",
+        "onClass": true
+      },
+      "remove": {
+        "signature": "(obj: object)",
+        "text": "Removes an object from the list of instances of a given class.",
+        "onClass": true
+      },
+      "step": {
+        "signature": "()",
+        "text": "Method that executes the events involving the object at each time step."
+      }
+    }
+  },
+  "BaseStation": {
+    "text": "Represents a base station in the edge simulation framework.",
+    "attributes": {
+      "id": {
+        "type": "int"
+      },
+      "coordinates": {
+        "type": "list"
+      },
+      "wireless_delay": {
+        "type": "int"
+      },
+      "users": {
+        "type": "list[User]"
+      },
+      "network_switch": {
+        "type": "NetworkSwitch | None"
+      },
+      "edge_servers": {
+        "type": "list[EdgeServer]"
+      },
+      "model": {},
+      "unique_id": {
+        "type": "int"
+      },
+      "relationships": {
+        "type": "dict"
+      },
+      "pos": {}
+    },
+    "methods": {
+      "all": {
+        "signature": "() -> list[typing.Self]",
+        "text": "Returns the list of created objects of a given class.",
+        "onClass": true
+      },
+      "collect": {
+        "signature": "() -> 'dict'",
+        "text": "Method that collects a set of metrics for the object."
+      },
+      "count": {
+        "signature": "() -> int",
+        "text": "Returns the number of instances from a given class.",
+        "onClass": true
+      },
+      "export_scenario": {
+        "signature": "(ignore_list: list = ['Simulator', 'Topology', 'NetworkFlow'], save_to_file: bool = False, file_name: str = 'dataset') -> dict",
+        "text": "Exports metadata about the simulation model to a Python dictionary. If the \"save_to_file\" attribute is set to True, the external dataset file generated is saved inside the \"datasets/\" directory by default.",
+        "onClass": true
+      },
+      "find_by": {
+        "signature": "(attribute_name: str, attribute_value: object) -> Self",
+        "text": "Finds objects from a given class based on an user-specified attribute.",
+        "onClass": true
+      },
+      "find_by_id": {
+        "signature": "(obj_id: int) -> Self",
+        "text": "Finds a class object based on its ID attribute.",
+        "onClass": true
+      },
+      "first": {
+        "signature": "() -> Self",
+        "text": "Returns the first object within the list of instances from a given class.",
+        "onClass": true
+      },
+      "last": {
+        "signature": "() -> Self",
+        "text": "Returns the last object within the list of instances from a given class.",
+        "onClass": true
+      },
+      "remove": {
+        "signature": "(obj: object)",
+        "text": "Removes an object from the list of instances of a given class.",
+        "onClass": true
+      },
+      "step": {
+        "signature": "()",
+        "text": "Method that executes the events involving the object at each time step."
+      }
+    }
+  },
+  "NetworkSwitch": {
+    "text": "Class that represents a network switch.",
+    "attributes": {
+      "id": {
+        "type": "int"
+      },
+      "coordinates": {
+        "type": "list"
+      },
+      "base_station": {},
+      "edge_servers": {
+        "type": "list"
+      },
+      "links": {
+        "type": "list"
+      },
+      "active": {
+        "type": "bool"
+      },
+      "power_model": {},
+      "power_model_parameters": {
+        "type": "dict"
+      },
+      "model": {},
+      "unique_id": {
+        "type": "int"
+      },
+      "relationships": {
+        "type": "dict"
+      },
+      "pos": {}
+    },
+    "methods": {
+      "all": {
+        "signature": "() -> list[typing.Self]",
+        "text": "Returns the list of created objects of a given class.",
+        "onClass": true
+      },
+      "collect": {
+        "signature": "() -> dict",
+        "text": "Method that collects a set of metrics for the object."
+      },
+      "count": {
+        "signature": "() -> int",
+        "text": "Returns the number of instances from a given class.",
+        "onClass": true
+      },
+      "export_scenario": {
+        "signature": "(ignore_list: list = ['Simulator', 'Topology', 'NetworkFlow'], save_to_file: bool = False, file_name: str = 'dataset') -> dict",
+        "text": "Exports metadata about the simulation model to a Python dictionary. If the \"save_to_file\" attribute is set to True, the external dataset file generated is saved inside the \"datasets/\" directory by default.",
+        "onClass": true
+      },
+      "find_by": {
+        "signature": "(attribute_name: str, attribute_value: object) -> Self",
+        "text": "Finds objects from a given class based on an user-specified attribute.",
+        "onClass": true
+      },
+      "find_by_id": {
+        "signature": "(obj_id: int) -> Self",
+        "text": "Finds a class object based on its ID attribute.",
+        "onClass": true
+      },
+      "first": {
+        "signature": "() -> Self",
+        "text": "Returns the first object within the list of instances from a given class.",
+        "onClass": true
+      },
+      "get_power_consumption": {
+        "signature": "() -> float",
+        "text": "Gets the network switch's power consumption."
+      },
+      "last": {
+        "signature": "() -> Self",
+        "text": "Returns the last object within the list of instances from a given class.",
+        "onClass": true
+      },
+      "remove": {
+        "signature": "(obj: object)",
+        "text": "Removes an object from the list of instances of a given class.",
+        "onClass": true
+      },
+      "step": {
+        "signature": "()",
+        "text": "Method that executes the events involving the object at each time step."
+      }
+    }
+  },
+  "NetworkLink": {
+    "text": "Class that represents a network link.",
+    "attributes": {},
+    "methods": {
+      "all": {
+        "signature": "() -> list[typing.Self]",
+        "text": "Returns the list of created objects of a given class.",
+        "onClass": true
+      },
+      "collect": {
+        "signature": "() -> dict",
+        "text": "Method that collects a set of metrics for the object."
+      },
+      "count": {
+        "signature": "() -> int",
+        "text": "Returns the number of instances from a given class.",
+        "onClass": true
+      },
+      "export_scenario": {
+        "signature": "(ignore_list: list = ['Simulator', 'Topology', 'NetworkFlow'], save_to_file: bool = False, file_name: str = 'dataset') -> dict",
+        "text": "Exports metadata about the simulation model to a Python dictionary. If the \"save_to_file\" attribute is set to True, the external dataset file generated is saved inside the \"datasets/\" directory by default.",
+        "onClass": true
+      },
+      "find_by": {
+        "signature": "(attribute_name: str, attribute_value: object) -> Self",
+        "text": "Finds objects from a given class based on an user-specified attribute.",
+        "onClass": true
+      },
+      "find_by_id": {
+        "signature": "(obj_id: int) -> Self",
+        "text": "Finds a class object based on its ID attribute.",
+        "onClass": true
+      },
+      "first": {
+        "signature": "() -> Self",
+        "text": "Returns the first object within the list of instances from a given class.",
+        "onClass": true
+      },
+      "last": {
+        "signature": "() -> Self",
+        "text": "Returns the last object within the list of instances from a given class.",
+        "onClass": true
+      },
+      "remove": {
+        "signature": "(obj: object)",
+        "text": "Removes an object from the list of instances of a given class.",
+        "onClass": true
+      },
+      "step": {
+        "signature": "()",
+        "text": "Method that executes the events involving the object at each time step."
+      }
+    }
+  },
+  "NetworkFlow": {
+    "text": "Class that represents a network flow.",
+    "attributes": {
+      "id": {},
+      "topology": {},
+      "status": {},
+      "source": {},
+      "target": {},
+      "path": {},
+      "bandwidth": {},
+      "last_updated_bandwidth": {},
+      "start": {},
+      "end": {},
+      "data_to_transfer": {},
+      "metadata": {},
+      "model": {},
+      "unique_id": {}
+    },
+    "methods": {
+      "all": {
+        "signature": "() -> list[typing.Self]",
+        "text": "Returns the list of created objects of a given class.",
+        "onClass": true
+      },
+      "collect": {
+        "signature": "() -> dict",
+        "text": "Method that collects a set of metrics for the object."
+      },
+      "count": {
+        "signature": "() -> int",
+        "text": "Returns the number of instances from a given class.",
+        "onClass": true
+      },
+      "export_scenario": {
+        "signature": "(ignore_list: list = ['Simulator', 'Topology', 'NetworkFlow'], save_to_file: bool = False, file_name: str = 'dataset') -> dict",
+        "text": "Exports metadata about the simulation model to a Python dictionary. If the \"save_to_file\" attribute is set to True, the external dataset file generated is saved inside the \"datasets/\" directory by default.",
+        "onClass": true
+      },
+      "find_by": {
+        "signature": "(attribute_name: str, attribute_value: object) -> Self",
+        "text": "Finds objects from a given class based on an user-specified attribute.",
+        "onClass": true
+      },
+      "find_by_id": {
+        "signature": "(obj_id: int) -> Self",
+        "text": "Finds a class object based on its ID attribute.",
+        "onClass": true
+      },
+      "first": {
+        "signature": "() -> Self",
+        "text": "Returns the first object within the list of instances from a given class.",
+        "onClass": true
+      },
+      "last": {
+        "signature": "() -> Self",
+        "text": "Returns the last object within the list of instances from a given class.",
+        "onClass": true
+      },
+      "remove": {
+        "signature": "(obj: object)",
+        "text": "Removes an object from the list of instances of a given class.",
+        "onClass": true
+      },
+      "step": {
+        "signature": "()",
+        "text": "Method that executes the events involving the object at each time step."
+      }
+    }
+  },
+  "Topology": {
+    "text": "Class that represents a network topology.",
+    "attributes": {
+      "id": {
+        "type": "int"
+      },
+      "model": {},
+      "unique_id": {
+        "type": "int"
+      },
+      "graph": {
+        "type": "dict"
+      },
+      "pos": {}
+    },
+    "methods": {
+      "all": {
+        "signature": "() -> list[typing.Self]",
+        "text": "Returns the list of created objects of a given class.",
+        "onClass": true
+      },
+      "calculate_path_delay": {
+        "signature": "(path: list) -> int",
+        "text": "Calculates the communication delay of a network path."
+      },
+      "collect": {
+        "signature": "() -> dict",
+        "text": "Method that collects a set of metrics for the object."
+      },
+      "count": {
+        "signature": "() -> int",
+        "text": "Returns the number of instances from a given class.",
+        "onClass": true
+      },
+      "export_scenario": {
+        "signature": "(ignore_list: list = ['Simulator', 'Topology', 'NetworkFlow'], save_to_file: bool = False, file_name: str = 'dataset') -> dict",
+        "text": "Exports metadata about the simulation model to a Python dictionary. If the \"save_to_file\" attribute is set to True, the external dataset file generated is saved inside the \"datasets/\" directory by default.",
+        "onClass": true
+      },
+      "find_by": {
+        "signature": "(attribute_name: str, attribute_value: object) -> Self",
+        "text": "Finds objects from a given class based on an user-specified attribute.",
+        "onClass": true
+      },
+      "find_by_id": {
+        "signature": "(obj_id: int) -> Self",
+        "text": "Finds a class object based on its ID attribute.",
+        "onClass": true
+      },
+      "first": {
+        "signature": "() -> Self",
+        "text": "Returns the first object within the list of instances from a given class.",
+        "onClass": true
+      },
+      "last": {
+        "signature": "() -> Self",
+        "text": "Returns the last object within the list of instances from a given class.",
+        "onClass": true
+      },
+      "remove": {
+        "signature": "(obj: object)",
+        "text": "Removes an object from the list of instances of a given class.",
+        "onClass": true
+      },
+      "step": {
+        "signature": "()",
+        "text": "Method that executes the events involving the object at each time step."
+      }
+    }
+  },
+  "Simulator": {
+    "text": "Class responsible for managing the simulation.",
+    "attributes": {
+      "id": {
+        "type": "int"
+      },
+      "tick_duration": {
+        "type": "float"
+      },
+      "model_metrics": {
+        "type": "dict"
+      },
+      "agent_metrics": {
+        "type": "dict"
+      },
+      "schedule": {},
+      "resource_management_algorithm": {},
+      "resource_management_algorithm_parameters": {
+        "type": "dict"
+      },
+      "user_defined_functions": {
+        "type": "list"
+      },
+      "stopping_criterion": {},
+      "network_flow_scheduling_algorithm": {},
+      "last_dump": {
+        "type": "int"
+      },
+      "dump_interval": {
+        "type": "float"
+      },
+      "logs_directory": {
+        "type": "str"
+      },
+      "topology": {},
+      "running": {
+        "type": "bool"
+      },
+      "random": {},
+      "current_id": {
+        "type": "int"
+      }
+    },
+    "methods": {
+      "all": {
+        "signature": "() -> list[typing.Self]",
+        "text": "Returns the list of created objects of a given class.",
+        "onClass": true
+      },
+      "collect": {
+        "signature": "() -> dict",
+        "text": "Method that collects a set of model-level metrics."
+      },
+      "count": {
+        "signature": "() -> int",
+        "text": "Returns the number of instances from a given class.",
+        "onClass": true
+      },
+      "dump_data_to_disk": {
+        "signature": "(clean_data_in_memory: bool = True) -> None",
+        "text": "Dumps simulation metrics to the disk."
+      },
+      "export_scenario": {
+        "signature": "(ignore_list: list = ['Simulator', 'Topology', 'NetworkFlow'], save_to_file: bool = False, file_name: str = 'dataset') -> dict",
+        "text": "Exports metadata about the simulation model to a Python dictionary. If the \"save_to_file\" attribute is set to True, the external dataset file generated is saved inside the \"datasets/\" directory by default.",
+        "onClass": true
+      },
+      "find_by": {
+        "signature": "(attribute_name: str, attribute_value: object) -> Self",
+        "text": "Finds objects from a given class based on an user-specified attribute.",
+        "onClass": true
+      },
+      "find_by_id": {
+        "signature": "(obj_id: int) -> Self",
+        "text": "Finds a class object based on its ID attribute.",
+        "onClass": true
+      },
+      "first": {
+        "signature": "() -> Self",
+        "text": "Returns the first object within the list of instances from a given class.",
+        "onClass": true
+      },
+      "initialize": {
+        "signature": "(input_file: str) -> None",
+        "text": "Sets up the initial values for state variables, which includes, e.g., loading components from a dataset file."
+      },
+      "initialize_agent": {
+        "signature": "(agent: object) -> object",
+        "text": "Initializes an agent object."
+      },
+      "last": {
+        "signature": "() -> Self",
+        "text": "Returns the last object within the list of instances from a given class.",
+        "onClass": true
+      },
+      "monitor": {
+        "signature": "()",
+        "text": "Monitors a set of metrics from the model and its agents."
+      },
+      "remove": {
+        "signature": "(obj: object)",
+        "text": "Removes an object from the list of instances of a given class.",
+        "onClass": true
+      },
+      "run_model": {
+        "signature": "()",
+        "text": "Executes the simulation."
+      },
+      "step": {
+        "signature": "()",
+        "text": "Advances the model's system in one step."
+      }
+    }
+  },
+  "ContainerRegistry": {
+    "text": "Class that represents a container registry.",
+    "attributes": {
+      "id": {
+        "type": "int"
+      },
+      "cpu_demand": {
+        "type": "int"
+      },
+      "memory_demand": {
+        "type": "int"
+      },
+      "available": {
+        "type": "bool"
+      },
+      "server": {
+        "type": "EdgeServer | None"
+      },
+      "model": {},
+      "unique_id": {
+        "type": "int"
+      },
+      "relationships": {
+        "type": "dict"
+      },
+      "pos": {}
+    },
+    "methods": {
+      "all": {
+        "signature": "() -> list[typing.Self]",
+        "text": "Returns the list of created objects of a given class.",
+        "onClass": true
+      },
+      "collect": {
+        "signature": "() -> 'dict'",
+        "text": "Method that collects a set of metrics for the object."
+      },
+      "count": {
+        "signature": "() -> int",
+        "text": "Returns the number of instances from a given class.",
+        "onClass": true
+      },
+      "deprovision": {
+        "signature": "(purge_images: 'bool' = False)",
+        "text": "Deprovisions a container registry, releasing the allocated resources on its host server."
+      },
+      "export_scenario": {
+        "signature": "(ignore_list: list = ['Simulator', 'Topology', 'NetworkFlow'], save_to_file: bool = False, file_name: str = 'dataset') -> dict",
+        "text": "Exports metadata about the simulation model to a Python dictionary. If the \"save_to_file\" attribute is set to True, the external dataset file generated is saved inside the \"datasets/\" directory by default.",
+        "onClass": true
+      },
+      "find_by": {
+        "signature": "(attribute_name: str, attribute_value: object) -> Self",
+        "text": "Finds objects from a given class based on an user-specified attribute.",
+        "onClass": true
+      },
+      "find_by_id": {
+        "signature": "(obj_id: int) -> Self",
+        "text": "Finds a class object based on its ID attribute.",
+        "onClass": true
+      },
+      "first": {
+        "signature": "() -> Self",
+        "text": "Returns the first object within the list of instances from a given class.",
+        "onClass": true
+      },
+      "last": {
+        "signature": "() -> Self",
+        "text": "Returns the last object within the list of instances from a given class.",
+        "onClass": true
+      },
+      "provision": {
+        "signature": "(target_server: 'object', registry_cpu_demand: 'int' = None, registry_memory_demand: 'int' = None) -> 'object'",
+        "text": "Provisions a new container registry on a given server.",
+        "onClass": true
+      },
+      "remove": {
+        "signature": "(obj: object)",
+        "text": "Removes an object from the list of instances of a given class.",
+        "onClass": true
+      },
+      "step": {
+        "signature": "()",
+        "text": "Method that executes the events involving the object at each time step."
+      }
+    }
+  },
+  "ContainerImage": {
+    "text": "Class that represents a container image.",
+    "attributes": {
+      "id": {
+        "type": "int"
+      },
+      "name": {
+        "type": "str"
+      },
+      "digest": {
+        "type": "str"
+      },
+      "tag": {
+        "type": "str"
+      },
+      "architecture": {
+        "type": "str"
+      },
+      "layers_digests": {
+        "type": "list[ContainerLayer]"
+      },
+      "server": {},
+      "model": {},
+      "unique_id": {
+        "type": "int"
+      },
+      "relationships": {
+        "type": "dict"
+      },
+      "pos": {}
+    },
+    "methods": {
+      "all": {
+        "signature": "() -> list[typing.Self]",
+        "text": "Returns the list of created objects of a given class.",
+        "onClass": true
+      },
+      "collect": {
+        "signature": "() -> 'dict'",
+        "text": "Method that collects a set of metrics for the object."
+      },
+      "count": {
+        "signature": "() -> int",
+        "text": "Returns the number of instances from a given class.",
+        "onClass": true
+      },
+      "export_scenario": {
+        "signature": "(ignore_list: list = ['Simulator', 'Topology', 'NetworkFlow'], save_to_file: bool = False, file_name: str = 'dataset') -> dict",
+        "text": "Exports metadata about the simulation model to a Python dictionary. If the \"save_to_file\" attribute is set to True, the external dataset file generated is saved inside the \"datasets/\" directory by default.",
+        "onClass": true
+      },
+      "find_by": {
+        "signature": "(attribute_name: str, attribute_value: object) -> Self",
+        "text": "Finds objects from a given class based on an user-specified attribute.",
+        "onClass": true
+      },
+      "find_by_id": {
+        "signature": "(obj_id: int) -> Self",
+        "text": "Finds a class object based on its ID attribute.",
+        "onClass": true
+      },
+      "first": {
+        "signature": "() -> Self",
+        "text": "Returns the first object within the list of instances from a given class.",
+        "onClass": true
+      },
+      "last": {
+        "signature": "() -> Self",
+        "text": "Returns the last object within the list of instances from a given class.",
+        "onClass": true
+      },
+      "remove": {
+        "signature": "(obj: object)",
+        "text": "Removes an object from the list of instances of a given class.",
+        "onClass": true
+      },
+      "step": {
+        "signature": "()",
+        "text": "Method that executes the events involving the object at each time step."
+      }
+    }
+  },
+  "ContainerLayer": {
+    "text": "Class that represents a container layer.",
+    "attributes": {
+      "id": {
+        "type": "int"
+      },
+      "digest": {
+        "type": "str"
+      },
+      "size": {
+        "type": "int"
+      },
+      "instruction": {
+        "type": "str"
+      },
+      "server": {},
+      "model": {},
+      "unique_id": {
+        "type": "int"
+      },
+      "relationships": {
+        "type": "dict"
+      },
+      "pos": {}
+    },
+    "methods": {
+      "all": {
+        "signature": "() -> list[typing.Self]",
+        "text": "Returns the list of created objects of a given class.",
+        "onClass": true
+      },
+      "collect": {
+        "signature": "() -> dict",
+        "text": "Method that collects a set of metrics for the object."
+      },
+      "count": {
+        "signature": "() -> int",
+        "text": "Returns the number of instances from a given class.",
+        "onClass": true
+      },
+      "export_scenario": {
+        "signature": "(ignore_list: list = ['Simulator', 'Topology', 'NetworkFlow'], save_to_file: bool = False, file_name: str = 'dataset') -> dict",
+        "text": "Exports metadata about the simulation model to a Python dictionary. If the \"save_to_file\" attribute is set to True, the external dataset file generated is saved inside the \"datasets/\" directory by default.",
+        "onClass": true
+      },
+      "find_by": {
+        "signature": "(attribute_name: str, attribute_value: object) -> Self",
+        "text": "Finds objects from a given class based on an user-specified attribute.",
+        "onClass": true
+      },
+      "find_by_id": {
+        "signature": "(obj_id: int) -> Self",
+        "text": "Finds a class object based on its ID attribute.",
+        "onClass": true
+      },
+      "first": {
+        "signature": "() -> Self",
+        "text": "Returns the first object within the list of instances from a given class.",
+        "onClass": true
+      },
+      "last": {
+        "signature": "() -> Self",
+        "text": "Returns the last object within the list of instances from a given class.",
+        "onClass": true
+      },
+      "remove": {
+        "signature": "(obj: object)",
+        "text": "Removes an object from the list of instances of a given class.",
+        "onClass": true
+      },
+      "step": {
+        "signature": "()",
+        "text": "Method that executes the events involving the object at each time step."
+      }
+    }
+  }
+}

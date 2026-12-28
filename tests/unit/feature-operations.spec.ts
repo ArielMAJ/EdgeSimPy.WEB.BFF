@@ -35,14 +35,16 @@ const rules = {
 
 test("anyone sees what is on, and a person sees what they have", async () => {
   expect(await get("nobody", "{ activeFeatures }")).toEqual({
-    activeFeatures: ["emails"],
+    activeFeatures: ["emails", "mcp"],
   });
   answer({
     "flags POST /ofrep/v1/evaluate/flags": {
       flags: [{ key: "emails", value: false, reason: "SPLIT" }],
     },
   });
-  expect(await get("ana", "{ activeFeatures }")).toEqual({ activeFeatures: [] });
+  expect(await get("ana", "{ activeFeatures }")).toEqual({
+    activeFeatures: [],
+  });
 });
 
 test("admins see the features, also one that was never changed", async () => {
@@ -51,7 +53,10 @@ test("admins see the features, also one that was never changed", async () => {
     "flags GET /flags/emails/changes": [flag, { ...flag, enabled: false }],
   });
   const { features } = await get("admin", `{ features { ${FIELDS} } }`);
-  expect(features).toEqual([shown]);
+  expect(features).toEqual([
+    shown,
+    expect.objectContaining({ key: "mcp", isOn: false }),
+  ]);
   const { featureChanges } = await get(
     "admin",
     `{ featureChanges(key: "emails") { ${FIELDS} } }`
@@ -61,6 +66,7 @@ test("admins see the features, also one that was never changed", async () => {
   answer({ "flags GET /flags": [] });
   const never = await get("admin", `{ features { isOn rollout changedAt } }`);
   expect(never.features).toEqual([
+    { isOn: false, rollout: "everyone", changedAt: null },
     { isOn: false, rollout: "everyone", changedAt: null },
   ]);
 });

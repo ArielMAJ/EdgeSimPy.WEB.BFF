@@ -35,6 +35,10 @@ const LIMITS = {
   /** Links of emails opened from one address */
   links: { points: 60, duration: HOUR },
   register: { points: 20, duration: HOUR },
+  /** What the assistants of one account ask */
+  assistant: { points: 120, duration: MINUTE },
+  /** Requests of the login of assistants. All the people of one of them share an address */
+  oauth: { points: 300, duration: MINUTE },
 };
 export type Limit = keyof typeof LIMITS;
 

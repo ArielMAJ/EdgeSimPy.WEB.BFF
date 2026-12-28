@@ -15,6 +15,13 @@ export const FEATURES = {
       "People have to confirm their email to run simulations. Also tells people when " +
       "something is shared with them, and admins when something waits for approval.",
   },
+  mcp: {
+    name: "Assistants (MCP)",
+    description:
+      "Lets people connect Claude and other assistants to their account, to create " +
+      "scenarios and algorithms, run simulations and compare results. Each connection " +
+      "is approved by the person, who can end it at any time.",
+  },
 } as const;
 
 export type FeatureKey = keyof typeof FEATURES;

@@ -10,7 +10,7 @@ const CREATES_OR_CONNECTS =
 
 /** A request to the SSO, also when Vercel's protection is in front of it. */
 export function sso(
-  method: "GET" | "POST",
+  method: "GET" | "POST" | "DELETE",
   path: string,
   { headers, ...options }: AxiosRequestConfig = {}
 ): Promise<AxiosResponse> {

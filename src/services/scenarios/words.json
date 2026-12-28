@@ -1,0 +1,37 @@
+{
+  "problems": {
+    "addServer": "Add at least one server.",
+    "addUser": "Add at least one user.",
+    "addService": "Add at least one service.",
+    "addStation": "Add at least one base station.",
+    "addRegistry": "Add at least one container registry.",
+    "unknownType": "The type \"{{type}}\" is not supported by EdgeSimPy.",
+    "repeated": "{{item}} appears more than once.",
+    "missing": "{{item}} refers to {{other}}, which does not exist.",
+    "stationSwitch": "Base station {{id}} has no network switch.",
+    "serverStation": "Server {{id}} has no base station.",
+    "lostUser": "User {{id}} moves to {{at}}, which has no base station.",
+    "userNeeds": "User {{id}} requires a delay limit and an access pattern for application {{app}}.",
+    "userNoApp": "User {{id}} does not use any application.",
+    "appNoUsers": "Application {{id}} has no users.",
+    "appNoServices": "Application {{id}} has no services.",
+    "noImage": "Service {{id}} uses an image that does not exist.",
+    "noFit": "Service {{id}} does not fit on any server.",
+    "pretending_one": "{{count}} service starts as available without a server. EdgeSimPy still assigns a delay to its users; here they are counted as waiting.",
+    "pretending_other": "{{count}} services start as available without a server. EdgeSimPy still assigns a delay to their users; here they are counted as waiting.",
+    "capacity": "The services require {{demand}} CPUs and the servers have {{capacity}}. Some services will not run.",
+    "unreachable": "Network switch {{id}} is not connected to the others."
+  },
+  "files": {
+    "notJson": "This file is not valid JSON.",
+    "notObject": "A scenario must be an object containing lists of items.",
+    "notList": "\"{{type}}\" must be a list of EdgeSimPy items, each with an id.",
+    "mustBe": "\"{{field}}\" must be {{what}}.",
+    "shapes": {
+      "point": "two numbers",
+      "points": "a list of places, each with two numbers",
+      "object": "an object",
+      "references": "a list of items, each with class and id"
+    }
+  }
+}

@@ -16,14 +16,18 @@ export async function getCurrentUser(
     headers: { Authorization: bearerToken, ...inLanguage(language) },
   });
 
-  const camelCaseData = keysToCamelCase(response.data);
+  return toCurrentUser(response.data);
+}
+
+/** An account as the SSO says it. */
+export function toCurrentUser(record: any): CurrentUserResponse {
   const { id, name, email, createdAt, updatedAt, isEmailConfirmed } =
-    camelCaseData;
+    keysToCamelCase(record);
   return {
     id,
     name,
     email,
-    isAdmin: isAdmin(response.data),
+    isAdmin: isAdmin(record),
     // An SSO that doesn't say it doesn't send emails either
     isEmailConfirmed: isEmailConfirmed !== false,
     createdAt: new Date(createdAt),

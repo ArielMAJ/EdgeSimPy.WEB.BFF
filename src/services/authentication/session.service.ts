@@ -113,7 +113,7 @@ export async function logOut(authorization?: string): Promise<void> {
   });
 }
 
-const loginUnavailable = () =>
+export const loginUnavailable = () =>
   new ApolloError(
     "The login service is not available. Try again soon.",
     "SSO_UNAVAILABLE",
@@ -136,6 +136,13 @@ export async function identify(
     console.error("[Session] SSO request failed:", error.message);
     throw loginUnavailable();
   });
+  return letIn(user);
+}
+
+/** What this system adds to an account that the SSO knows. */
+export async function letIn(
+  user: CurrentUserResponse,
+): Promise<CurrentUserResponse> {
   user.hasProvenEmail =
     user.isEmailConfirmed || !(await isOnFor(user.email, "emails"));
   if ((places.get(user.id) ?? 0) > Date.now()) return user;

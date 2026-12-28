@@ -49,6 +49,10 @@ const loadConfig = (schema: Joi.ObjectSchema, envs: NodeJS.ProcessEnv) => {
     NOTIFICATIONS_API_KEY: envVars.NOTIFICATIONS_API_KEY,
     NOTIFICATIONS_BYPASS_SECRET: envVars.NOTIFICATIONS_BYPASS_SECRET,
     APP_URL: envVars.APP_URL.replace(/\/$/, ""),
+    /** Also in the tokens, so it has to be the address that people write */
+    MCP_URL: (
+      envVars.MCP_URL ?? `${envVars.APP_URL.replace(/\/$/, "") || envVars.PUBLIC_URL}/mcp`
+    ).replace(/\/$/, ""),
     DONATION_URL: envVars.DONATION_URL,
   };
 };

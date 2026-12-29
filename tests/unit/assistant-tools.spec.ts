@@ -580,6 +580,19 @@ describe("Simulations", () => {
     );
   });
 
+  test("say when only some of them include the downloads", async () => {
+    const compared = async (name: string) => {
+      const second = run(2, { algorithm_uuid: UUID, algorithm_name: name });
+      [run(1), second].forEach((one) => saved.set(one.uuid, one));
+      const { notes } = await use(connect("ana"), "compare_simulations", {
+        ids: [id(1), id(2)],
+      });
+      return notes.join();
+    };
+    expect(await compared("Thea (instant)")).toContain("are instant");
+    expect(await compared("Thea")).not.toContain("are instant");
+  });
+
   test("show what happened inside", async () => {
     const frame = (step: number) => ({
       step,

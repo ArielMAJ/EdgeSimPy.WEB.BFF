@@ -87,7 +87,7 @@ beforeEach(() => {
 });
 
 test("lists runs, also only the ones of a scenario or an algorithm", async () => {
-  answer({ "orchestrator GET /runs": [run] });
+  answer({ "orchestrator GET /runs": [run], [EXAMPLES]: [example] });
   const { runs } = await get(
     "ana",
     `{ runs { id algorithm algorithmId status startedAt finishedAt
@@ -109,10 +109,28 @@ test("lists runs, also only the ones of a scenario or an algorithm", async () =>
     "ana",
     `{ runs(scenarioId: "${OTHER_UUID}", algorithmId: "best_fit") { id } }`
   );
-  expect(asked()[1].params).toMatchObject({
+  expect(asked().at(-1)!.params).toMatchObject({
     scope: "mine",
     scenario_uuid: OTHER_UUID,
-    algorithm_uuid: "best_fit",
+    algorithm_uuid: example.uuid,
+  });
+});
+
+test("a run of one of the system has its name as the id, and its flag", async () => {
+  const told = { algorithm: "custom", algorithm_uuid: example.uuid };
+  answer({
+    [RUN]: { ...run, ...told, algorithm_standard: "best_fit", is_instant: true },
+  });
+  const open = `{ run(id: "${UUID}") { algorithmId isInstant } }`;
+  expect((await get("ana", open)).run).toEqual({
+    algorithmId: "best_fit",
+    isInstant: true,
+  });
+  // Earlier versions of the Logger say neither
+  answer({ [RUN]: { ...run, ...told } });
+  expect((await get("ana", open)).run).toEqual({
+    algorithmId: example.uuid,
+    isInstant: false,
   });
 });
 
@@ -168,18 +186,17 @@ describe("creating a run", () => {
     expect(created().algorithm_version).toBe(3);
   });
 
-  test("with one of the system, as it came or as an admin left it", async () => {
+  test("with one of the system, which goes by its UUID", async () => {
     answer({ [SCENARIO]: scenario, [CREATE]: run, [EXAMPLES]: [example] });
     await create("best_fit");
     expect(created()).toMatchObject({
-      algorithm: "best_fit",
-      algorithm_version: 1,
+      algorithm_uuid: example.uuid,
+      algorithm_version: null,
     });
-    answer({ [EXAMPLES]: [{ ...example, latest_version: 2 }] });
-    await create("best_fit");
+    await create("best_fit", 1);
     expect(created()).toMatchObject({
       algorithm_uuid: example.uuid,
-      algorithm_version: 2,
+      algorithm_version: 1,
     });
     expect(created()).not.toHaveProperty("algorithm");
   });

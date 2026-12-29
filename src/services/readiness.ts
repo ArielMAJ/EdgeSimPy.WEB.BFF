@@ -18,7 +18,9 @@ export async function checkServices(): Promise<Record<string, boolean>> {
       "/accounts/me/credits",
       { timeout: TIMEOUT_MS },
     ),
-    simulator: orchestrator(nobody, "GET", "/runs/algorithms", {
+    // It only reads the code, and is what the simulator answers without running anything
+    simulator: orchestrator(nobody, "POST", "/algorithms/check", {
+      data: { code: "def algorithm(parameters): pass" },
       timeout: TIMEOUT_MS,
     }),
     ...(config.ARTA_FLAGS_URL && { flags: flags("GET", "/flags") }),

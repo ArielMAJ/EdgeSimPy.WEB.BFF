@@ -7,7 +7,7 @@ export const isUuid = (id: string): boolean =>
   /^[\da-f]{8}(-[\da-f]{4}){3}-[\da-f]{12}$/i.test(id);
 
 export interface ExampleRecord extends AlgorithmRecord {
-  /** Its id here, and in the simulator when it has the code */
+  /** Its id here */
   standard: string;
   standard_version: number;
 }
@@ -33,9 +33,16 @@ export const findExample = async (
     ? undefined
     : (await getExamples(user)).find(({ standard }) => standard === id);
 
+/** What identifies any of them in the other services, if it exists. */
+export const uuidOf = async (
+  user: Owner,
+  id: string
+): Promise<string | undefined> =>
+  isUuid(id) ? id : (await findExample(user, id))?.uuid;
+
 /** The address of any of them in the other services. */
 export async function addressOf(user: Owner, id: string): Promise<string> {
-  const uuid = isUuid(id) ? id : (await findExample(user, id))?.uuid;
+  const uuid = await uuidOf(user, id);
   if (!uuid) throw notFound();
   return `/algorithms/${uuid}`;
 }

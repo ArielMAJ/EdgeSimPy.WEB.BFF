@@ -18,6 +18,7 @@ import { consume } from "../../../services/protection/rate-limits";
 import {
   addressOf,
   getExamples,
+  uuidOf,
 } from "../../../services/simulation/examples.service";
 import { orchestrator } from "../../../services/simulation/orchestrator.service";
 import { utc } from "../Scenario/scenario.resolver";
@@ -145,6 +146,10 @@ export default class AlgorithmResolver {
           code: input.code,
           note: input.note.trim(),
           based_on: input.basedOn ?? null,
+          // Of one that was deleted meanwhile, the copy is saved anyway
+          ...(input.basedOnId && {
+            based_on_uuid: (await uuidOf(user, input.basedOnId)) ?? null,
+          }),
         },
       })
     );
@@ -231,6 +236,7 @@ const toAlgorithm = (record: AlgorithmRecord): Algorithm => ({
   paper: record.paper ?? null,
   license: record.license ?? null,
   sourceUrl: record.source_url ?? null,
+  isInstant: record.is_instant ?? false,
   isWaiting: record.waiting ?? false,
   createdAt: utc(record.created_at),
   updatedAt: utc(record.updated_at),

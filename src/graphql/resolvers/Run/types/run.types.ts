@@ -80,7 +80,10 @@ export class Run extends Shared {
   @Field({ description: "Name the scenario had when the run was created" })
   scenarioName!: string;
 
-  @Field({ description: "One of the examples, or `custom`" })
+  @Field({
+    description:
+      "`custom`, or the id of an example in the first runs. Prefer `algorithmId`",
+  })
   algorithm!: string;
 
   @Field(() => ID, { description: "It may have been deleted, or be private" })
@@ -88,9 +91,15 @@ export class Run extends Shared {
 
   @Field(() => String, {
     nullable: true,
-    description: "The one it had when the run was created. Empty for examples",
+    description: "The one it had when the run was created. Empty in the first runs",
   })
   algorithmName!: string | null;
+
+  @Field({
+    description:
+      "Its algorithm is an instant version: services start without being downloaded",
+  })
+  isInstant!: boolean;
 
   @Field(() => Int)
   algorithmVersion!: number;

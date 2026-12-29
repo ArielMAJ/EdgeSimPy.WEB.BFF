@@ -24,6 +24,9 @@ export interface RunRecord extends SharedRecord {
   algorithm_uuid: string | null;
   algorithm_version: number;
   algorithm_name: string | null;
+  /** Missing in earlier versions of the Logger. The id, when it comes with the system */
+  algorithm_standard?: string | null;
+  is_instant?: boolean;
   max_steps: number;
   seed: number;
   stop_when_placed: boolean;

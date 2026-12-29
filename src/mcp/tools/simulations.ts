@@ -451,6 +451,7 @@ const line = (run: Run) =>
     status: run.status === RunStatus.created ? "waiting to start" : run.status,
     scenario: run.scenarioName,
     algorithm: `${nameOf(run)} v${run.algorithmVersion}`,
+    is_instant: run.isInstant,
     seed: run.seed,
     steps: run.maxSteps,
     error: run.error,

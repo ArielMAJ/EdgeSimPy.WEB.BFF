@@ -69,6 +69,12 @@ export class Algorithm extends Shared {
 
   @Field({
     description:
+      "It is an instant version: services start without being downloaded",
+  })
+  isInstant!: boolean;
+
+  @Field({
+    description:
       "For an admin to show it to everyone. It already opens by its link",
   })
   isWaiting!: boolean;
@@ -202,6 +208,12 @@ export class NewAlgorithmInput extends AlgorithmInput {
 
   @Field(() => String, { nullable: true })
   basedOn?: string | null;
+
+  @Field(() => ID, {
+    nullable: true,
+    description: "Of the one it was copied from. A copy of an instant one is too",
+  })
+  basedOnId?: string | null;
 }
 
 @InputType()
@@ -244,6 +256,7 @@ export interface AlgorithmRecord extends SharedRecord {
   /** Of one adapted from the code of others */
   license?: string | null;
   source_url?: string | null;
+  is_instant?: boolean;
   uuid: string;
   name: string;
   description: string;

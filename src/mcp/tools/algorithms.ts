@@ -40,7 +40,8 @@ export function addAlgorithmTools(add: AddTool, context: RequestContext): void {
     kind: "looks",
     description:
       "Algorithms that can be simulated. The ones that come with the system are always " +
-      "first in the first page, and are good for comparison.",
+      "first in the first page, and are good for comparison. With is_instant, services " +
+      "start without being downloaded, so compare it only with others like it.",
     input: { scope, search, offset },
     run: async (given) => {
       const included =
@@ -164,6 +165,7 @@ export function addAlgorithmTools(add: AddTool, context: RequestContext): void {
         await algorithms.createAlgorithm(context, {
           ...input,
           basedOn: based_on,
+          basedOnId: based_on,
         })
       );
     },
@@ -244,6 +246,7 @@ export const brief = (algorithm: Algorithm) =>
     name: algorithm.name,
     description: algorithm.description,
     latest_version: algorithm.latestVersion,
+    is_instant: algorithm.isInstant,
     owner: algorithm.isExample
       ? undefined
       : algorithm.mine

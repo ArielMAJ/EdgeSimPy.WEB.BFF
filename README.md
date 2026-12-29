@@ -11,7 +11,7 @@ Scenario files and results don't pass through GraphQL. The BFF hands out **links
 
 **Public algorithms** are approved by an admin first. Whoever asks can add a paper: from its DOI, `src/services/papers` reads the title, authors and abstract at Crossref, DataCite or OpenAlex, and never opens the link that was written.
 
-**The algorithms that come with the system** have their name as the id, such as `/algorithms/thea`. They are of nobody, and admins change, hide and share them like their own. The simulator runs its own code for them, except in the versions that an admin wrote.
+**The algorithms that come with the system** have their name as the id, such as `/algorithms/thea`. They are of nobody, and admins change, hide and share them like their own. Their code goes with each run, like the code of anyone's algorithm.
 
 While it waits, an algorithm already opens by its link, and isn't listed.
 

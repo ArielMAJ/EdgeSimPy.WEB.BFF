@@ -169,6 +169,25 @@ test("creates, changes and deletes, without the spaces around the texts", async 
   expect(routes().at(-1)).toBe(`orchestrator DELETE ${at}`);
 });
 
+test("a copy says what it came from, even when that is gone", async () => {
+  answer({
+    [EXAMPLES]: [example],
+    "orchestrator POST /algorithms": { ...algorithm, is_instant: true },
+  });
+  const copy = async (id: string) => {
+    const { createAlgorithm } = await get(
+      "ana",
+      `mutation { createAlgorithm(input: {
+        name: "Mine", code: "pass", basedOnId: "${id}" }) { isInstant } }`
+    );
+    expect(createAlgorithm.isInstant).toBe(true);
+    return asked().at(-1)!.data.based_on_uuid;
+  };
+  expect(await copy("best_fit")).toBe(OTHER_UUID);
+  expect(await copy(UUID)).toBe(UUID);
+  expect(await copy("../gone")).toBeNull();
+});
+
 test("refuses code that is too long before sending it", async () => {
   const code = "x".repeat(100_001);
   for (const operation of [

@@ -54,7 +54,7 @@ test("says which services answer", async () => {
     "sso GET /health": {},
     "orchestrator GET /accounts": { full: false },
     "orchestrator GET /accounts/me/credits": [],
-    "orchestrator GET /runs/algorithms": [],
+    "orchestrator POST /algorithms/check": [],
     "flags GET /flags": [],
   });
   const working = {
@@ -67,7 +67,7 @@ test("says which services answer", async () => {
   expect(await checkServices()).toEqual(working);
   answer({
     "sso GET /health": refusal(503),
-    "orchestrator GET /runs/algorithms": refusal(500),
+    "orchestrator POST /algorithms/check": refusal(500),
   });
   expect(await checkServices()).toEqual({
     ...working,

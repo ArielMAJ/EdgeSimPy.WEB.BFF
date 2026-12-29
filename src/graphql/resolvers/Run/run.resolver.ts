@@ -23,10 +23,7 @@ import {
   ScenarioRecord,
   orchestrator,
 } from "../../../services/simulation/orchestrator.service";
-import {
-  findExample,
-  isUuid,
-} from "../../../services/simulation/examples.service";
+import { uuidOf } from "../../../services/simulation/examples.service";
 import storage from "../../../services/storage";
 import { utc } from "../Scenario/scenario.resolver";
 import { listOf } from "../Sharing/sharing.resolver";
@@ -48,7 +45,9 @@ export default class RunResolver {
     const user = await requireUser(context);
     const records = await listOf<RunRecord>(user, Shareable.run, args, {
       scenario_uuid: scenarioId ?? undefined,
-      algorithm_uuid: algorithmId ?? undefined,
+      algorithm_uuid: algorithmId
+        ? await requireUuid(user, algorithmId)
+        : undefined,
     });
     return records.map(toRun);
   }
@@ -153,24 +152,12 @@ export default class RunResolver {
     return true;
   }
 
-  /** Someone's, by its UUID, or one that comes with the system. */
+  /** Someone's, by its UUID, or one that comes with the system. They run the same way. */
   private async algorithmOf(user: Owner, input: RunInput) {
-    if (isUuid(input.algorithm)) {
-      return {
-        algorithm_uuid: input.algorithm,
-        algorithm_version: input.algorithmVersion ?? null,
-      };
-    }
-    const example = await findExample(user, input.algorithm);
-    if (!example) {
-      throw new ApolloError("This algorithm doesn't exist.", "NOT_FOUND");
-    }
-    const version = input.algorithmVersion ?? example.latest_version;
-    // The simulator has the code of some. The others run like the ones of people, and
-    // so do the versions that an admin wrote
-    return version === example.standard_version && !example.source_url
-      ? { algorithm: example.standard, algorithm_version: version }
-      : { algorithm_uuid: example.uuid, algorithm_version: version };
+    return {
+      algorithm_uuid: await requireUuid(user, input.algorithm),
+      algorithm_version: input.algorithmVersion ?? null,
+    };
   }
 
   private async find(context: RequestContext, runId: string) {
@@ -192,6 +179,14 @@ export default class RunResolver {
   }
 }
 
+async function requireUuid(user: Owner, algorithm: string): Promise<string> {
+  const uuid = await uuidOf(user, algorithm);
+  if (!uuid) {
+    throw new ApolloError("This algorithm doesn't exist.", "NOT_FOUND");
+  }
+  return uuid;
+}
+
 function toRun(record: RunRecord): Run {
   return Object.assign(new Run(), {
     ...toShared(record),
@@ -199,7 +194,9 @@ function toRun(record: RunRecord): Run {
     scenarioId: record.scenario_uuid,
     scenarioName: record.scenario_name,
     algorithm: record.algorithm,
-    algorithmId: record.algorithm_uuid ?? record.algorithm,
+    algorithmId:
+      record.algorithm_standard ?? record.algorithm_uuid ?? record.algorithm,
+    isInstant: record.is_instant ?? false,
     algorithmName: record.algorithm_name,
     algorithmVersion: record.algorithm_version,
     maxSteps: record.max_steps,

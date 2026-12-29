@@ -116,6 +116,7 @@ export function compare(runs: Run[]) {
       algorithm: nameOf(same[0]),
       algorithm_id: same[0].algorithmId,
       version: same[0].algorithmVersion,
+      is_instant: same[0].isInstant,
       simulations: same.length,
       seeds: [...new Set(same.map(({ seed }) => seed))],
       ...measure(same),
@@ -165,22 +166,18 @@ export function compare(runs: Run[]) {
   };
 }
 
-/** By the name, "Thea (instant)", so that copies count too. Ignis comes with its id. */
-const isInstant = (name: string): boolean =>
-  /(\(instant\)|_instant)$/.test(name);
-
 /** What makes a comparison weaker than it looks. */
 function notesOf(
   groups: {
     scenario: string;
-    results: { simulations: number; algorithm: string }[];
+    results: { simulations: number; is_instant: boolean }[];
   }[]
 ): string[] {
   const notes: string[] = [];
   if (
     groups.some(
       ({ results }) =>
-        new Set(results.map(({ algorithm }) => isInstant(algorithm))).size > 1
+        new Set(results.map(({ is_instant }) => is_instant)).size > 1
     )
   ) {
     notes.push(

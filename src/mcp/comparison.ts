@@ -165,6 +165,10 @@ export function compare(runs: Run[]) {
   };
 }
 
+/** By the name, "Thea (instant)", so that copies count too. Ignis comes with its id. */
+const isInstant = (name: string): boolean =>
+  /(\(instant\)|_instant)$/.test(name);
+
 /** What makes a comparison weaker than it looks. */
 function notesOf(
   groups: {
@@ -173,6 +177,16 @@ function notesOf(
   }[]
 ): string[] {
   const notes: string[] = [];
+  if (
+    groups.some(
+      ({ results }) =>
+        new Set(results.map(({ algorithm }) => isInstant(algorithm))).size > 1
+    )
+  ) {
+    notes.push(
+      "Some algorithms are instant: their services start without being downloaded, which the others include. Compare instant ones only with each other."
+    );
+  }
   if (groups.some(({ results }) => results.length < 2)) {
     notes.push(
       "In some groups there is only one algorithm, so there is nothing to compare it with."
